@@ -1,8 +1,0 @@
-accelerate
-diffusers
-imageio[ffmpeg]
-numpy
-peft
-pillow
-torch
-tqdm

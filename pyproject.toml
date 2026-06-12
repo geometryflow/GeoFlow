@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geoflow"
+version = "1.0.0"
+description = "GeoFlow: Enforcing Implicit Geometric Consistency in Video Generation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    # Sampling
+    "accelerate",
+    "diffusers",
+    "imageio[ffmpeg]",
+    "numpy",
+    "peft",
+    "pillow",
+    "torch",
+    "torchvision",
+    "tqdm",
+    # Evaluation (epipolar, raft_flow, gemini_*, geo_remote client)
+    "google-genai",
+    "kornia",
+    "opencv-python",
+    "requests",
+]
+
+[project.optional-dependencies]
+# Reward server (geoflow/reward_server.py): DA3 + WAFT + DINOv2.
+# Also requires: pip install third_party/Depth-Anything-3
+server = [
+    "einops",
+    "fastapi",
+    "timm",
+    "transformers",
+    "uvicorn",
+    "xformers",
+]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://geometryflow.github.io"
+Paper = "https://arxiv.org/abs/2605.18365"
+
+[tool.setuptools]
+packages = ["geoflow"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
