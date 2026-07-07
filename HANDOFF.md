@@ -1,0 +1,196 @@
+# GeoFlow Reward — Handoff Instructions
+
+Audience: the next Claude session (Opus 4.8) working with Jan on the GeoFlow
+reward. This documents where the reward-improvement effort stands
+(2026-07-03), how to validate any change, and exactly what remains to finish
+the task. Read this before touching `geoflow/reward_server.py`.
+
+## 1. What this reward is and why it was reworked
+
+`geoflow/reward_server.py` is the **only reward** used to GRPO-train video
+generation models (client: `geo_remote_score` in `geoflow/rewards.py`, trained
+from `~/Code/flow_grpo`). It scores per-frame-pair consistency with three
+frozen models per GPU worker: DA3 (depth+pose), WAFT (optical flow), DINOv2
+(features): `R = ½·R_geo + ½·R_dino`.
+
+An empirical audit (DL3DV real-video probes + 120 generated videos from
+`~/Code/flow_grpo/generations`) found and fixed, in commit `0dccd55`:
+
+1. **R_dino warp-direction bug** — the source was backward-warped by the
+   forward flow, doubling misalignment; R_dino was effectively a motion
+   penalty (old reward ranked real videos below 80/100 generated ones and
+   correlated ρ≈−0.8 with motion). Fixed: warp the *target*, compare to
+   *source* features.
+2. **Occlusion masking** (`--use-occlusion-masking`, fwd-bwd WAFT) with a
+   coverage floor `noc_floor=0.3` — without the floor, masking *forgives*
+   shuffled/garbage videos (their flow is inconsistent everywhere).
+3. **Long-range pairs** (t, t+8, stride 4) — drift ("simmering") detectors.
+   Warped by DA3 rigid flow, DINO gated to patches with rigid flow < 4 px
+   (`long_pair_max_flow`; DA3 warp fidelity degrades with baseline — ungated,
+   long pairs re-penalize motion at slope −0.32), neutral DINO when no
+   trustworthy patches, geo weight 0.25 (`long_pair_geo_weight`; long-range
+   geo is estimator noise ~−0.05).
+4. **Aggregation**: `score = 0.7·mean(all pairs) + 0.3·min(adjacent pairs)`.
+   The server returns `score`; `mean_R` is kept for diagnostics. Min over
+   *adjacent only* — a long-pair min would re-penalize fast motion.
+5. **Motion floor plumbing** (`--motion-floor-px`, default 0=off) and a
+   `mean_flow_px` diagnostic in every result.
+
+Current validated numbers (avg over 3 DL3DV scenes / 120 generated videos):
+real−shuffle gap +0.325, real−morph +0.263, real−static −0.095, motion slope
+−0.146, real-video motion correlation ≈ 0, 42/100 generated videos above the
+real-video mean (was 80/100 originally).
+
+## 2. Known limits — do not re-litigate without new data
+
+- **Static video is an optimum of any consistency reward** (Jan agrees; this
+  is inherent). The counterweight for training is the motion floor, not more
+  reward surgery. Calibration measured: vanilla_wan `mean_flow_px` quartiles
+  0.9 / 2.6 / 10.8, real footage 4.9 → **start with `--motion-floor-px 1.5`**.
+- **Simmering exemplars** (`flow_grpo/generations/videoalign/12.mp4`,
+  `18.mp4` — objects morph at near-zero motion) are penalized in absolute
+  terms but still do NOT sink within their set: their 1 s drift signal
+  (DINO ≈ −0.08) sits inside the noise band of long-range feature change on
+  ordinary videos. Fixing this needs longer horizons (t, t+24+) or better
+  features — a research item, not a knob.
+- The min-blend slightly favors low-variance (slow) clips; `min_weight` is
+  the knob if training shows it matters.
+- Flicker/photometric noise is invisible to this reward (by design; geometry
+  reward). The external "threed"/"epipolar" metrics in flow_grpo correlate
+  0.98 with the OLD buggy reward — they share its motion bias; do not treat
+  them as ground truth.
+- The `epipolar`-tuned checkpoint in flow_grpo shows motion collapse
+  (2.5× less motion than base Wan) — trained on the *epipolar* reward, not
+  ours, but it demonstrates the failure mode GRPO will find.
+
+## 3. Environment (this machine)
+
+- 2× H100. Conda env **`flow_3d`**
+  (`/home/janackermann/miniforge3/envs/flow_3d/bin/python`) has everything;
+  `geoflow` is an editable install of this repo. No pytest/torch in base.
+- WAFT checkpoint: `checkpoints/waft/tar-c-t.pth` (from Google Drive id
+  `1CxzBQx0iSg6AyIgt6MF0ROlF_cAeZLPC` via gdown). WAFT also needs
+  `third_party/WAFT/depth-anything-ckpts/depth_anything_v2_vits.pth`
+  (HF `depth-anything/Depth-Anything-V2-Small`). DA3 + DINOv2 auto-download.
+- Real probe videos: `/home/janackermann/Data/DL3DV-10K-Benchmark/<hash>/nerfstudio/images_4/`.
+- Generated videos: `/home/janackermann/Code/flow_grpo/generations/` — the
+  numeric sets (`vanilla_wan`, `epipolar`, `met3r_lora`, `videoalign`;
+  `<i>.mp4`, 81 frames @16 fps) share prompts, index-aligned with
+  `/home/janackermann/Code/flow_grpo/dataset/threed/eval_test.txt`
+  (239 prompts; `read().splitlines()`, the file has no trailing newline).
+- Tests: `flow_3d python -m pytest tests/` — 21 tests, all must pass.
+- Git push may fail: Jan's SSH agent/key (`~/.ssh/id_github`) needs setup.
+
+## 4. The validation loop — run this for EVERY reward change
+
+Never judge a reward change by reasoning alone; both harnesses are cheap:
+
+1. **DL3DV probes** (~3 min): real vs static/shuffle/flicker/noise/
+   dynamic-object/morph orderings + motion sweep (stride 1/2/4/8 on real
+   footage = pure-bias measurement, since real video is guaranteed
+   consistent).
+   ```
+   CUDA_VISIBLE_DEVICES=0 PROBE_OCC=1 PROBE_SKIP_DINO_DIR=1 \
+     PROBE_OUT=out.json flow_3d-python scripts/eval/reward_probes.py
+   ```
+2. **120 generated videos** (~4 min): 20 each from gt_processed +5 model
+   sets. The scoring script lived in the (ephemeral) session scratchpad as
+   `score_generated.py` — if gone, it is ~100 lines: load mp4, stride 2,
+   cap 41 frames, PNG-encode, `FastRewardWorker.score_video`, save
+   score/mean_R/motion-proxy per video. Key metrics: how many generated
+   videos beat the real-video mean; ρ(score, motion) per set (should be ≈0
+   on gt_processed); within-set percentile of videoalign/12+18 (simmering).
+3. Watch for regressions on ALL of: real−static, real−shuffle, real−morph,
+   motion slope, real-vs-generated ordering. Improvements on one axis
+   routinely regress another (occlusion masking forgave shuffle until the
+   coverage floor; long pairs re-penalized motion until low-flow gating).
+
+## 5. Remaining work, in priority order
+
+### 5a. Pairwise-accuracy eval against Jan's ratings  ← NEXT, blocked on Jan
+
+Jan is rating 165 blind same-prompt pairs with
+`scripts/eval/rating_tool.py` (committed, tested). Manifest:
+`eval_data/rating_pairs.json`; ratings land in `eval_data/ratings.jsonl`
+(check `stats` subcommand for his self-consistency on the 15 swapped
+duplicates — below ~80% means treat labels as noisy).
+
+When ratings exist:
+1. Score every video referenced in the manifest with (a) the OLD reward
+   (`git worktree add --detach <tmp> a9967f0`, set
+   `GEOFLOW_WAFT_DIR=<this repo>/third_party/WAFT`, PYTHONPATH to the
+   worktree) and (b) the current reward (occ ON). ~330 videos ≈ 15 min/GPU.
+2. Pairwise accuracy = fraction of Jan's decisive (non-tie/skip) pairs where
+   the reward's `score` orders the two videos the same way. Report old vs
+   new, per model-combination, and vs his self-consistency ceiling.
+3. This number becomes the headline metric for all future reward tuning
+   (5c). Also settles how much of the remaining ρ(score, motion) on
+   generated sets is bias vs. genuine quality signal.
+
+### 5b. Operational hardening (do before any long training run)
+
+- `reward_server.py /score`: a failed video returns `score=-1.0` — inside a
+  GRPO group that is a huge noise advantage for siblings. Return an explicit
+  skip/null marker and make the client (`geo_remote_score` in
+  `geoflow/rewards.py`) drop it from the group.
+- Client retry policy is `Retry(total=1000)` — make it fail loudly after a
+  few attempts.
+- `task_queues[i].put(...)` (maxsize=1) is called synchronously inside the
+  async handler — blocks the event loop when a worker backs up, and
+  round-robin ignores which worker is actually free. Use a single shared
+  queue or `run_in_executor`.
+- The `fps` request field is accepted but unused server-side; remove or use.
+
+### 5c. Motion floor + canary training run
+
+Start `--motion-floor-px 1.5 --use-occlusion-masking` and run a few hundred
+GRPO steps. Log per batch: `mean_flow_px`, `score`, `mean_r_geo` /
+`mean_r_dino`, `mean_noc_coverage`. Collapse shows up as drifting-down
+mean_flow_px — catch it in hours. Everything validated so far is offline;
+this run is the real test.
+
+### 5d. Hyperparameter sweep (only after 5a exists)
+
+`min_weight` (0.3), `long_pair_geo_weight` (0.25), `long_pair_max_flow`
+(4 px), `noc_floor` (0.3), the `+5` px EPE constant — all reasoned, none
+swept. Grid over probes + pairwise accuracy is ~1 GPU-hour.
+
+### 5e. Research backlog (no deadline)
+
+Simmering at long horizons (t, t+24+; drift accumulates, estimator noise
+doesn't), first-vs-last-frame identity term, regime-aware handling of
+legitimate non-rigid motion (`geoflow/regime_classifier.py` exists but is
+unused by the server), higher `process_res`.
+
+## 6. Gotchas that cost time — don't rediscover these
+
+- `warp_image_batch(img, flow)` samples at `x + flow(x)` — it shifts content
+  *against* the flow. To align src→tgt pairs, warp the TARGET with the
+  forward flow. The repo's own `test_constant_flow_shifts_image` documents
+  the convention.
+- DA3 extrinsics are world-to-camera (verified); `compute_relative_poses_*`
+  assumes exactly that.
+- `compute_pair_rewards` takes per-pair tensors (`depth_tgt`, `feats_src`,
+  `conf_pair`, …) since the refactor — old chain-indexed call sites
+  (`depths[1:]`) no longer exist; don't reintroduce them.
+- Training clients consume `result["score"]`; `mean_R` is adjacent-pairs-only
+  diagnostics. Scale changed vs the old reward (~2× less negative on real
+  videos) — reward curves across the fix are not comparable.
+- Probe scenes/videos are small samples (3 scenes, 20 videos/set) — treat
+  single-exemplar percentile shifts as noise; look at the aggregate gaps.
+- The session scratchpad (`/var/tmp/claude-*/...`) is ephemeral: result
+  JSONs and `score_generated.py` from the 2026-07-03 sessions may be gone.
+  Both harnesses regenerate everything in minutes.
+- Persistent notes also live in the Claude memory dir for this project
+  (`geoflow-reward-findings`, `geoflow-reward-probe-setup`) — they load
+  automatically in new sessions but this file is the authoritative handoff.
+
+## 7. Definition of done
+
+The task is complete when: (1) pairwise accuracy vs Jan's ratings is
+reported for old vs current reward and beats the old one convincingly;
+(2) the operational fixes in 5b are merged; (3) a canary GRPO run with the
+motion floor shows stable `mean_flow_px` and improving scores without
+collapse; (4) whatever config wins is committed with the validation numbers
+in the commit message, and the reward server default flags match what
+training actually uses.
