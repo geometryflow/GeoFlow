@@ -7,8 +7,12 @@ A fraction of pairs is duplicated with swapped sides to measure rater
 self-consistency.  Stdlib only — no dependencies.
 
 Usage:
-    # 1. Build the pair manifest (150 pairs + 10% consistency duplicates)
+    # 1. Build a pair manifest (150 pairs + 10% consistency duplicates)
+    #    Cross-model, same prompt (round 1):
     python scripts/eval/rating_tool.py make-pairs --n 150 --out rating_pairs.json
+    #    Within-model, same prompt, different seeds (round 2 — motion-matched,
+    #    the GRPO-group setting):
+    python scripts/eval/rating_tool.py make-pairs-within --n 150 --out pairs2.json
 
     # 2. Rate (then open http://localhost:7860 — over SSH:
     #    ssh -L 7860:localhost:7860 <host>)
@@ -33,6 +37,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 DEFAULT_ROOT = "/home/janackermann/Code/flow_grpo/generations"
 DEFAULT_PROMPTS = "/home/janackermann/Code/flow_grpo/dataset/threed/eval_test.txt"
 DEFAULT_SETS = ["vanilla_wan", "epipolar", "met3r_lora", "videoalign"]
+
+# Within-model multi-seed sets: same model, same prompt, different init noise.
+# "dirs":       <root>/<prompt_idx>/<seed>.mp4 with <root>/<prompt_idx>/prompt.txt
+# "flat_noise": <root>/<prompt_idx>_noise<seed>.mp4 with <root>/prompts.json
+WITHIN_SETS = {
+    "wan_base": {"type": "dirs", "dir": "noise_samples"},
+    "wan_base_complex": {"type": "dirs", "dir": "noise_samples_complex"},
+    "cogvideox_base": {"type": "flat_noise", "dir": "cogvideox_final_eval_base_5samples"},
+}
 
 
 # ============================================================== make-pairs
@@ -66,18 +79,7 @@ def make_pairs(args):
 
     # Consistency duplicates: same pair, sides swapped, inserted at random
     # later positions so the rater does not see them back to back.
-    ndup = round(len(pairs) * args.dup_frac)
-    for i, src in enumerate(rng.sample(pairs, ndup)):
-        dup = {
-            "id": f"dup{i:04d}",
-            "prompt_idx": src["prompt_idx"],
-            "prompt": src["prompt"],
-            "left": src["right"],
-            "right": src["left"],
-            "dup_of": src["id"],
-        }
-        pos = rng.randrange(pairs.index(src) + 1, len(pairs) + 1)
-        pairs.insert(pos, dup)
+    ndup = _insert_dups(pairs, args.dup_frac, rng)
 
     manifest = {
         "created": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -89,6 +91,92 @@ def make_pairs(args):
     with open(args.out, "w") as f:
         json.dump(manifest, f, indent=2)
     print(f"{len(pairs)} pairs ({ndup} consistency duplicates) -> {args.out}")
+
+
+def _insert_dups(pairs, dup_frac, rng):
+    """Append swapped-side duplicates at random later positions."""
+    ndup = round(len(pairs) * dup_frac)
+    for i, src in enumerate(rng.sample(pairs, ndup)):
+        dup = {
+            "id": f"dup{i:04d}",
+            "prompt_idx": src["prompt_idx"],
+            "prompt": src["prompt"],
+            "left": src["right"],
+            "right": src["left"],
+            "dup_of": src["id"],
+        }
+        pos = rng.randrange(pairs.index(src) + 1, len(pairs) + 1)
+        pairs.insert(pos, dup)
+    return ndup
+
+
+def _discover_within(root, spec):
+    """Return {prompt_key: (prompt_text, [video paths])} for one model set."""
+    import glob as _glob
+    base = os.path.join(root, spec["dir"])
+    groups = {}
+    if spec["type"] == "dirs":
+        for d in sorted(os.listdir(base)):
+            pdir = os.path.join(base, d)
+            ptxt = os.path.join(pdir, "prompt.txt")
+            vids = sorted(_glob.glob(os.path.join(pdir, "*.mp4")))
+            if os.path.isfile(ptxt) and len(vids) >= 2:
+                groups[d] = (open(ptxt).read().strip(), vids)
+    elif spec["type"] == "flat_noise":
+        prompts = json.load(open(os.path.join(base, "prompts.json")))
+        by_idx = {}
+        for v in sorted(_glob.glob(os.path.join(base, "*_noise*.mp4"))):
+            idx = os.path.basename(v).split("_noise")[0]
+            by_idx.setdefault(idx, []).append(v)
+        for idx, vids in by_idx.items():
+            if len(vids) >= 2:
+                prompt = prompts.get(os.path.basename(vids[0]), "")
+                groups[idx] = (prompt, sorted(vids))
+    return groups
+
+
+def make_pairs_within(args):
+    rng = random.Random(args.seed)
+    sets = {name: _discover_within(args.video_root, spec)
+            for name, spec in WITHIN_SETS.items() if name in args.sets}
+    for name, groups in sets.items():
+        print(f"{name}: {len(groups)} prompts with >=2 seeds")
+
+    names = [n for n in sets if sets[n]]
+    pairs, used = [], set()
+    attempts = 0
+    while len(pairs) < args.n and attempts < args.n * 50:
+        attempts += 1
+        name = names[len(pairs) % len(names)]
+        groups = sets[name]
+        pkey = rng.choice(list(groups))
+        prompt, vids = groups[pkey]
+        a, b = rng.sample(vids, 2)
+        sig = (name, pkey, tuple(sorted((a, b))))
+        if sig in used:
+            continue
+        used.add(sig)
+        pairs.append({
+            "id": f"pair{len(pairs):04d}",
+            "prompt_idx": pkey,
+            "prompt": prompt,
+            "left": {"set": name, "path": a},
+            "right": {"set": name, "path": b},
+            "dup_of": None,
+        })
+
+    ndup = _insert_dups(pairs, args.dup_frac, rng)
+    manifest = {
+        "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "seed": args.seed,
+        "video_root": args.video_root,
+        "sets": list(names),
+        "mode": "within-model",
+        "pairs": pairs,
+    }
+    with open(args.out, "w") as f:
+        json.dump(manifest, f, indent=2)
+    print(f"{len(pairs)} within-model pairs ({ndup} consistency duplicates) -> {args.out}")
 
 
 # ============================================================== serve
@@ -110,10 +198,12 @@ button:hover{background:#333}
 #done{text-align:center;font-size:24px;margin-top:80px}
 </style></head><body>
 <div id="instr"><b>Which video is more physically / geometrically consistent?</b>
-Judge the stability of the 3D scene: no warping, morphing, flicker, or objects
-changing identity. Ignore aesthetics, resolution, and prompt adherence.
-Keys: <b>1/&larr;</b> left &middot; <b>2/&rarr;</b> right &middot; <b>t</b> tie
-&middot; <b>s</b> skip &middot; <b>u</b> undo &middot; <b>space</b> replay</div>
+Judge the stability of the 3D scene: no warping, morphing, or objects changing
+shape/identity. Ignore aesthetics, resolution, and prompt adherence.
+<b>Pure brightness flicker / color pumping does NOT count</b> — if the only
+difference is flicker, rate tie. Keys: <b>1/&larr;</b> left &middot;
+<b>2/&rarr;</b> right &middot; <b>t</b> tie &middot; <b>s</b> skip &middot;
+<b>u</b> undo &middot; <b>space</b> replay</div>
 <div id="prompt"></div>
 <div id="videos">
   <div class="side"><div class="label">1 &mdash; left</div><video id="v0" autoplay loop muted></video></div>
@@ -351,6 +441,15 @@ def main():
     mp.add_argument("--prompts", default=DEFAULT_PROMPTS)
     mp.add_argument("--sets", nargs="+", default=DEFAULT_SETS)
 
+    mw = sub.add_parser("make-pairs-within",
+                        help="same model, same prompt, different seeds")
+    mw.add_argument("--n", type=int, default=150)
+    mw.add_argument("--out", default="rating_pairs_within.json")
+    mw.add_argument("--seed", type=int, default=0)
+    mw.add_argument("--dup-frac", type=float, default=0.1)
+    mw.add_argument("--video-root", default=DEFAULT_ROOT)
+    mw.add_argument("--sets", nargs="+", default=list(WITHIN_SETS))
+
     sv = sub.add_parser("serve")
     sv.add_argument("--pairs", default="rating_pairs.json")
     sv.add_argument("--out", default="ratings.jsonl")
@@ -362,7 +461,8 @@ def main():
     st.add_argument("--ratings", default="ratings.jsonl")
 
     args = ap.parse_args()
-    {"make-pairs": make_pairs, "serve": serve, "stats": stats}[args.cmd](args)
+    {"make-pairs": make_pairs, "make-pairs-within": make_pairs_within,
+     "serve": serve, "stats": stats}[args.cmd](args)
 
 
 if __name__ == "__main__":
