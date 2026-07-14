@@ -107,25 +107,33 @@ Never judge a reward change by reasoning alone; both harnesses are cheap:
 
 ## 5. Remaining work, in priority order
 
-### 5a. Pairwise-accuracy eval against Jan's ratings  ← NEXT, blocked on Jan
+### 5a. Pairwise-accuracy eval against Jan's ratings — ROUND 1 DONE (2026-07-14)
 
-Jan is rating 165 blind same-prompt pairs with
-`scripts/eval/rating_tool.py` (committed, tested). Manifest:
-`eval_data/rating_pairs.json`; ratings land in `eval_data/ratings.jsonl`
-(check `stats` subcommand for his self-consistency on the 15 swapped
-duplicates — below ~80% means treat labels as noisy).
+Jan rated all 165 pairs (`eval_data/ratings.jsonl`): 106 ties, 57 decisive,
+self-consistency 12/15 (80%). Results:
 
-When ratings exist:
-1. Score every video referenced in the manifest with (a) the OLD reward
-   (`git worktree add --detach <tmp> a9967f0`, set
-   `GEOFLOW_WAFT_DIR=<this repo>/third_party/WAFT`, PYTHONPATH to the
-   worktree) and (b) the current reward (occ ON). ~330 videos ≈ 15 min/GPU.
-2. Pairwise accuracy = fraction of Jan's decisive (non-tie/skip) pairs where
-   the reward's `score` orders the two videos the same way. Report old vs
-   new, per model-combination, and vs his self-consistency ceiling.
-3. This number becomes the headline metric for all future reward tuning
-   (5c). Also settles how much of the remaining ρ(score, motion) on
-   generated sets is bias vs. genuine quality signal.
+- Raw pairwise accuracy on decisive pairs: **old 82.5%, new 73.7%** — but
+  the control "always pick the slower video" ALSO scores 82.5%. Jan picked
+  the slower video in 47/57 decisive pairs. On the 10 anti-motion pairs
+  (Jan picked the faster video), old = 30% (below chance), new = 40%.
+  → Human data confirms the old reward is a motion meter; the raw
+  old-vs-new comparison is confounded and NOT evidence the old reward is
+  better.
+- Margin calibration (new reward): |score gap| 3.2× larger on decisive
+  pairs than ties; 90% accuracy above-median margin, 57% below. Small
+  margins → small GRPO advantages, so close-pair errors matter less.
+- **Methodological lesson: cross-model same-prompt pairs cannot separate
+  consistency from motion** — the model pool confounds them.
+
+Round 2 (recommended): rate same-model, same-prompt, different-seed pairs —
+the actual GRPO-group setting, motion-matched by construction.
+`flow_grpo/generations/cogvideox_final_eval_base_5samples` has 5 samples per
+prompt (also `noise_samples*`). Extend `rating_tool.py make-pairs` with a
+`--within-model` mode. Also add an explicit flicker convention or key
+(Jan found flicker ambiguous; this reward is geometry-only and
+flicker-blind by design, so flicker-driven labels measure a different
+quantity). Scoring script: scratchpad `score_rated.py` (rebuildable from
+`score_generated.py` pattern).
 
 ### 5b. Operational hardening (do before any long training run)
 
