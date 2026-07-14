@@ -190,6 +190,21 @@ GRPO steps. Log per batch: `mean_flow_px`, `score`, `mean_r_geo` /
 mean_flow_px — catch it in hours. Everything validated so far is offline;
 this run is the real test.
 
+### Backbone ablation (2026-07-14): RAFT instead of WAFT — keep WAFT
+
+RAFT-Large (torchvision) swapped in via scratchpad `raft_adapter.py`
+(patches `geoflow.reward_server.load_waft`; FLOW_BACKBONE=raft in the
+scoring harnesses). Results: per-video scores nearly identical to WAFT
+(rho 0.99 over 556 videos); human agreement equal within noise; probe
+corruption gaps slightly better (shuffle -0.58 vs -0.46) BUT the
+real-video motion slope DOUBLES (-0.30 vs -0.15) — RAFT degrades on large
+displacements, re-introducing the freeze incentive the WAFT config was
+tuned to remove. Verdict: WAFT stays. Pi3 (replacing DA3) untested: the
+pi3 package/repo is not on this machine and fetching yyfz/Pi3 was blocked
+as untrusted external code — needs Jan to clone it manually. flow_grpo's
+`reward_server_fast_pi3.py` already has Pi3X->depth/intrinsics conversion
+helpers, so integration is straightforward once the source is present.
+
 ### 5d. Hyperparameter sweep (only after 5a exists)
 
 `min_weight` (0.3), `long_pair_geo_weight` (0.25), `long_pair_max_flow`
