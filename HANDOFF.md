@@ -125,15 +125,37 @@ self-consistency 12/15 (80%). Results:
 - **Methodological lesson: cross-model same-prompt pairs cannot separate
   consistency from motion** — the model pool confounds them.
 
-Round 2 (recommended): rate same-model, same-prompt, different-seed pairs —
-the actual GRPO-group setting, motion-matched by construction.
-`flow_grpo/generations/cogvideox_final_eval_base_5samples` has 5 samples per
-prompt (also `noise_samples*`). Extend `rating_tool.py make-pairs` with a
-`--within-model` mode. Also add an explicit flicker convention or key
-(Jan found flicker ambiguous; this reward is geometry-only and
-flicker-blind by design, so flicker-driven labels measure a different
-quantity). Scoring script: scratchpad `score_rated.py` (rebuildable from
-`score_generated.py` pattern).
+ROUND 2 DONE (same-model same-prompt different-seed pairs; manifest
+`eval_data/rating_pairs_round2.json`, ratings
+`eval_data/ratings_round2.jsonl`; `make-pairs-within` subcommand committed;
+flicker convention on screen — pure flicker = tie). 165 judgments:
+58 decisive, 102 ties, self-consistency 14/15 (93%).
+
+Results (58 decisive pairs; ±~12% CI — NONE of the config differences are
+statistically significant at this n, McNemar checked):
+- old 74.1% | new full score 65.5% | new mean_R alone 72.4%
+- "pick slower" baseline 65.5% — even within-model, Jan's picks lean
+  slower, and old's residual edge again tracks small motion differences
+  (3 of 4 old-over-new discordant pairs are picked-slower pairs).
+- Aggregation ablation: adding long pairs 72.4→67.2, adding min-blend
+  72.4→63.8, both 65.5. Human agreement on typical seed pairs mildly
+  prefers plain adjacent mean_R; not significant.
+- Margin calibration holds: |score gap| ~3× larger on decisive than ties;
+  76% accuracy above-median margin.
+
+DECISION (2026-07-14): keep the committed training config (long pairs +
+min-blend). Rationale: the human eval samples the *current* rollout
+distribution, but the min/long machinery exists to resist corruption-style
+videos (morphs, local glitches) that appear under optimization pressure —
+the probe suite validates that directly. The core fixed reward is at
+parity with old in the motion-matched regime (72.4 vs 74.1, n.s.) while
+being immune to the freeze exploit (round-1 anti-motion pairs: old 30%,
+below chance). WATCH ITEM for the canary run: if trained samples show no
+morph/glitch pressure, consider min_weight 0.3→0.1 and/or long pairs off —
+human data mildly favors that direction on typical pairs.
+Scoring script: scratchpad `score_rated.py` (rebuildable from
+`score_generated.py` pattern; supports SHARD/NSHARD env for 2-GPU runs,
+fps-adaptive stride for 8fps CogVideoX videos).
 
 ### 5b. Operational hardening (do before any long training run)
 
