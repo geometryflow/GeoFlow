@@ -199,7 +199,24 @@ scoring harnesses). Results: per-video scores nearly identical to WAFT
 corruption gaps slightly better (shuffle -0.58 vs -0.46) BUT the
 real-video motion slope DOUBLES (-0.30 vs -0.15) — RAFT degrades on large
 displacements, re-introducing the freeze incentive the WAFT config was
-tuned to remove. Verdict: WAFT stays. Pi3 (replacing DA3) untested: the
+tuned to remove. Verdict: WAFT stays.
+
+Pi3 ablation (2026-07-14, after Jan cloned github.com/yyfz/Pi3 to
+~/Code/Pi3; weights yyfz233/Pi3X auto-download): WAFT+Pi3 via scratchpad
+`pi3_adapter.py` (patches depth_anything_3.api.DepthAnything3; GEO_BACKBONE
+=pi3 in score_rated.py; conversion helpers adapted from flow_grpo's
+reward_server_fast_pi3.py). Results: rho(DA3-config, Pi3-config) = 0.77 —
+geometry backbone matters far more than flow backbone (RAFT swap was 0.99).
+Probes: equivalent discrimination (shuffle/morph gaps slightly better),
+identical motion slope (-0.139 vs -0.146), real videos penalized LESS
+(-0.109 vs -0.132). Human agreement mixed and within noise (round-2 mean_R
+65.5% vs DA3 72.4%; round-2 full score 69.0% vs 65.5%). ~3.6s/video with
+the un-compiled RoPE fallback (DA3 config ~2.4s). Verdict: DA3 stays
+default; Pi3 is a validated drop-in alternative — worth revisiting if DA3
+becomes a bottleneck (licensing, speed, or its estimator penalty on real
+footage matters for calibration work).
+
+Old note (pre-ablation): the
 pi3 package/repo is not on this machine and fetching yyfz/Pi3 was blocked
 as untrusted external code — needs Jan to clone it manually. flow_grpo's
 `reward_server_fast_pi3.py` already has Pi3X->depth/intrinsics conversion
