@@ -143,6 +143,17 @@ statistically significant at this n, McNemar checked):
 - Margin calibration holds: |score gap| ~3× larger on decisive than ties;
   76% accuracy above-median margin.
 
+Baseline rewards vs Jan's ratings (2026-07-14): epipolar and met3r were
+scored on all 556 rated videos. Round 1 (motion-confounded): epipolar
+80.7%, met3r 80.7% — matching the pick-slower baseline (82.5%), like the
+old geo reward. Round 2 (motion-matched): epipolar 68.4%, met3r 67.2% —
+both BELOW geo mean_R (72.4%). Motion diagnosis: rho(met3r, motion) =
+-0.90, rho(epipolar, motion) = -0.82 (vs geo score -0.69); on round-1
+anti-motion pairs epipolar 2/10, met3r 1/10 (geo new 4/10). Conclusion:
+both baselines are largely motion meters — met3r the most extreme — which
+retroactively explains the motion collapse of the epipolar-trained
+checkpoint. Scoring script: scratchpad `score_baselines.py`.
+
 DECISION (2026-07-14): keep the committed training config (long pairs +
 min-blend). Rationale: the human eval samples the *current* rollout
 distribution, but the min/long machinery exists to resist corruption-style
