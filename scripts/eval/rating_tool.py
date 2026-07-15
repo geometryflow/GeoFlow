@@ -45,6 +45,9 @@ WITHIN_SETS = {
     "wan_base": {"type": "dirs", "dir": "noise_samples"},
     "wan_base_complex": {"type": "dirs", "dir": "noise_samples_complex"},
     "cogvideox_base": {"type": "flat_noise", "dir": "cogvideox_final_eval_base_5samples"},
+    # Wan 1.3B on 50 geometry-stress prompts (eval_data/geo_hard_prompts.txt),
+    # 5 seeds each — prompts distilled from Jan's decisive round-1/2 pairs.
+    "wan_geo_hard": {"type": "flat_noise", "dir": "wan_geo_hard"},
 }
 
 
