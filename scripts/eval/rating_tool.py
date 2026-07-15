@@ -49,6 +49,7 @@ WITHIN_SETS = {
     # 5 seeds each — prompts distilled from Jan's decisive round-1/2 pairs.
     "wan_geo_hard": {"type": "flat_noise", "dir": "wan_geo_hard"},
     "wan14b_geo_hard": {"type": "flat_noise", "dir": "wan14b_geo_hard"},
+    "wan14b_geo_hard_480p": {"type": "flat_noise", "dir": "wan14b_geo_hard_480p"},
 }
 
 
