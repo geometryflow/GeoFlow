@@ -168,6 +168,26 @@ Scoring script: scratchpad `score_rated.py` (rebuildable from
 `score_generated.py` pattern; supports SHARD/NSHARD env for 2-GPU runs,
 fps-adaptive stride for 8fps CogVideoX videos).
 
+### Round 3 (2026-07-16): geo-hard prompts, Wan 1.3B within-model — best round yet
+
+50 geometry-stress prompts (eval_data/geo_hard_prompts.txt) mined from
+rounds 1-2 decisive pairs; 5 seeds each via scripts/inference/
+sample_videos.py; set `wan_geo_hard`. Jan rated 165 pairs: 59 decisive
+(36% — same rate as round 2, prompts did not raise decisiveness),
+self-consistency 15/15 (100%). Accuracy: new mean_R 84.7% (best of all
+rounds), old 81.4%, new full score 81.4%, r_geo alone 84.7%, r_dino 72.9%,
+pick-slower 83.1% (motion still correlates with quality on these prompts —
+but now largely causal: seeds that move more warp more). Anti-motion
+pairs: old 2/10, new 5/10 — the old reward still inverts where motion and
+quality disagree. 97% accuracy above-median margin. Cumulative over 174
+decisive pairs (3 rounds): old 79.3%, new mean_R 77.6%, new full score
+73.6% — old and new-mean_R statistically tied overall; new wins where
+motion is controlled or contradicts quality. min-blend+long consistently
+costs a few points vs mean_R on human agreement (watch item stands).
+Also generated (2026-07-15/16): `wan14b_geo_hard` (240p, round-4 manifest,
+unrated) and `wan14b_geo_hard_480p` (overnight full-res, round-5) — same
+prompts, enables cross-scale and res-sensitivity checks.
+
 ### 5b. Operational hardening (do before any long training run)
 
 - `reward_server.py /score`: a failed video returns `score=-1.0` — inside a
