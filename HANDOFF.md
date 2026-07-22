@@ -291,11 +291,18 @@ the dynamic-object probe with the nomask checkpoint (-0.140 = Large).
 Speed: Giant 3.9 s/video, PAGE-4D 3.7 vs Large ~2.4 (+~60%).
 DECISION: stay on DA3-Large. Giant's nominal +1-3 pairs is not worth 60%
 more reward-server latency in training.
-UNTESTED IDEA that motivated PAGE-4D: the checkpoint_mask.pt variant
-exposes a dynamics mask that could gate R_geo's rigid-flow term
-(down-weight moving-object pixels). That experiment was NOT run — the
-nomask variant tests only backbone quality. Still the most principled
-path for the rigidity limitation if it ever matters in training.
+MASK EXPERIMENT (run 2026-07-22, after Jan asked): checkpoint_mask.pt
+loaded with inference-time masking active (VGGT(mask_hold_start=big)),
+SpatialMaskHead hooked, mask fed through the confidence-gating channel
+(PROBE_CONF=1; adapter class Page4DMaskAsDA3 in scratchpad
+page4d_adapter.py). RESULT: NULL. The extracted mask is near-constant
+(~0.47, std 0.013, raw key_vis range -0.09..0.01) with no contrast even
+on real human motion — a uniform gate changes nothing relatively, and
+probe deltas confirm (dyn-real -0.0138 -> -0.0130). Conclusion: the
+public PAGE-4D checkpoints do not yield a usable per-pixel dynamics map;
+the signal may only act as a weak internal attention bias. The
+dynamics-gated-R_geo IDEA remains sound but needs a different mask source
+(e.g. flow-vs-rigid-flow residuals, or a video segmentation model).
 VGGT-Omega (3rd candidate): blocked on gated HF access (CC-BY-NC) — Jan
 must request; repo at ~/Code/vggt-omega not yet cloned.
 
