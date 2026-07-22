@@ -188,7 +188,7 @@ def main():
 
     worker = FastRewardWorker(
         device="cuda",
-        model_dir="depth-anything/DA3-LARGE-1.1",
+        model_dir=os.environ.get("GEO_MODEL_DIR", "depth-anything/DA3-LARGE-1.1"),
         process_res=504,
         waft_cfg=os.path.join(WAFT_DIR, "config", "a1", "tar-c-t.json"),
         waft_ckpt=os.path.join(REPO, "checkpoints", "waft", "tar-c-t.pth"),
