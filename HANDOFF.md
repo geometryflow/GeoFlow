@@ -316,6 +316,25 @@ dynamics-gated-R_geo IDEA remains sound but needs a different mask source
 VGGT-Omega (3rd candidate): blocked on gated HF access (CC-BY-NC) — Jan
 must request; repo at ~/Code/vggt-omega not yet cloned.
 
+### VGGT-Omega battery (2026-07-22, after Jan got gated access) — mixed, DA3 stays
+
+Repo ~/Code/vggt-omega, ckpt facebook/VGGT-Omega vggt_omega_1b_512.pt
+(gated, CC-BY-NC; Jan's HF account has access), adapter scratchpad
+`vggtomega_adapter.py` (GEO_BACKBONE=omega). Pure backbone A/B vs
+DA3-Large, both with occ+dyn masking, 742 videos + probes:
+- Human agreement: Omega score 78.7% vs DA3 75.3% (+6/174 pairs;
+  McNemar b=14 c=20, |c-b|=6 < 11.7 -> NOT significant). Best nominal
+  score-agreement of any config, though.
+- BUT worse anti-hacking metrics: morph gap +0.230 vs +0.272, shuffle
+  gap +0.314 vs +0.333, motion slope -0.173 vs -0.141, rho(motion)
+  -0.71 vs -0.64. And 3.3 vs 2.4 s/video, NC license.
+DECISION: DA3-Large stays default. Omega's nominal agreement edge is
+n.s. and trades away corruption discrimination — the property that
+resists Goodharting under GRPO — plus adds license risk. Backbone
+question now CLOSED barring canary-run evidence: 6 backbones tested,
+all within noise on human agreement (the reward's residual error is not
+geometry accuracy).
+
 ### 5e. Research backlog (no deadline)
 
 Simmering at long horizons (t, t+24+; drift accumulates, estimator noise
