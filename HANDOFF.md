@@ -275,6 +275,30 @@ videos) like the RAFT/Pi3 ablations. Also candidate as a unified cheap
 backbone (depth+pose+correspondence in one model) — quality on generated
 video untested beyond the above.
 
+### Geometry-backbone sweep round 2 (2026-07-22): DA3-Giant, PAGE-4D — no change justified
+
+Batteries on probes + all 742 rated videos (rounds 1-3; adapters:
+GEO_MODEL_DIR env for DA3 variants, scratchpad `page4d_adapter.py` for
+PAGE-4D at ~/Code/PAGE4D, ckpts on HF dataset zhouk777/PAGE4D; missing
+keys on load are track_head only — depth/camera fully loaded).
+
+Human agreement over 174 decisive pairs (score | mean_R):
+Large 73.6|77.6, Giant 76.4|78.7, PAGE-4D 75.3|77.6 — differences 2-5
+pairs, none significant. Probes: Giant slightly gentler on real footage
+(-0.118 vs -0.132) but slightly higher motion correlation (-0.71 vs
+-0.65); PAGE-4D has the WORST motion slope (-0.175) and no improvement on
+the dynamic-object probe with the nomask checkpoint (-0.140 = Large).
+Speed: Giant 3.9 s/video, PAGE-4D 3.7 vs Large ~2.4 (+~60%).
+DECISION: stay on DA3-Large. Giant's nominal +1-3 pairs is not worth 60%
+more reward-server latency in training.
+UNTESTED IDEA that motivated PAGE-4D: the checkpoint_mask.pt variant
+exposes a dynamics mask that could gate R_geo's rigid-flow term
+(down-weight moving-object pixels). That experiment was NOT run — the
+nomask variant tests only backbone quality. Still the most principled
+path for the rigidity limitation if it ever matters in training.
+VGGT-Omega (3rd candidate): blocked on gated HF access (CC-BY-NC) — Jan
+must request; repo at ~/Code/vggt-omega not yet cloned.
+
 ### 5e. Research backlog (no deadline)
 
 Simmering at long horizons (t, t+24+; drift accumulates, estimator noise
