@@ -248,6 +248,33 @@ helpers, so integration is straightforward once the source is present.
 (4 px), `noc_floor` (0.3), the `+5` px EPE constant — all reasoned, none
 swept. Grid over probes + pairwise accuracy is ~1 GPU-hour.
 
+### Open-d4rt probe (2026-07-22): promising lead on simmering — not yet a reward
+
+Jan cloned github.com/Lijiaxin0111/Open-d4rt (~/Code/Open-d4rt; Apache 2.0,
+unofficial D4RT reproduction: feedforward 4D reconstruction + tracking,
+48-frame clips, 1.16B ViT-g, ckpt `OpenD4RT_48CLIP_9Mix_NoCropAUG`
+downloaded, loads cleanly in flow_3d, zero missing keys). Probe script:
+scratchpad `d4rt_simmer_test.py`. Findings on the simmering exemplars +
+controls (41-frame clips, 240-track grid, ~2s/video on H100 — cheaper than
+the DA3+WAFT+DINO stack):
+- Visibility collapse detects catastrophic incoherence dramatically:
+  morph control -> 97% of in-frame tracks marked invisible (clean/static
+  videos: 0-0.5%).
+- FIRST signal ever to separate the kitchen simmering exemplar:
+  unexplained-invisibility (in-frame but invisible) kitchen 3.0%,
+  firepit 11.5% vs clean 0.0-0.5% — 6-30x. BUT real camera-motion video
+  scores 21.5% (genuine occlusion looks identical), so the metric needs a
+  z-buffer occlusion test (same math as depth_occlusion_mask, using D4RT's
+  own depth) before it can be a reward term.
+- Not useful as implemented: 3D track wander (flat ~0.001-0.003 across all
+  videos — tracks heavily regularized) and appearance-drift-along-track
+  (dominated by track jitter; accumulation ratio flat ~3-5).
+Next steps if pursued (est. 1-2 days): occlusion-aware unexplained-
+invisibility term, then the standard battery (probe suite + 556 rated
+videos) like the RAFT/Pi3 ablations. Also candidate as a unified cheap
+backbone (depth+pose+correspondence in one model) — quality on generated
+video untested beyond the above.
+
 ### 5e. Research backlog (no deadline)
 
 Simmering at long horizons (t, t+24+; drift accumulates, estimator noise
