@@ -264,6 +264,49 @@ def test_occlusion_floor_penalises_low_coverage():
     assert (out["r_dino"] < -0.5).all()
 
 
+def test_dynamic_mask_keeps_blobs_drops_noise_and_voids_full_frame():
+    from geoflow.reward_server import compute_dynamic_mask
+    H_, W_ = 64, 64
+    epe = torch.zeros(3, H_, W_)
+    # pair 0: coherent 24x24 blob of disagreement -> masked as dynamic
+    epe[0, 20:44, 20:44] = 0.6
+    # pair 1: scattered salt-noise disagreement -> not masked
+    g = torch.Generator().manual_seed(0)
+    noise_idx = torch.rand(H_, W_, generator=g) > 0.9
+    epe[1][noise_idx] = 0.6
+    # pair 2: 80% of the frame "dynamic" -> mask voided
+    epe[2, :, : int(W_ * 0.8)] = 0.6
+    dyn = compute_dynamic_mask(epe)
+    assert dyn[0, 28:36, 28:36].min() == 1.0     # blob core masked
+    assert dyn[1].mean() < 0.02                   # noise rejected
+    assert dyn[2].sum() == 0.0                    # voided
+
+
+def test_dynamic_mask_excuses_geo_but_respects_floor():
+    from geoflow.reward_server import compute_dynamic_mask
+    inputs = perfect_inputs()
+    # A dynamic object: coherent flow disagreement in a quarter of the frame
+    inputs["flow_pred"][:, :, : HH // 2, : WW // 2] += 20.0
+    out_plain = compute_pair_rewards(**inputs)
+    assert (out_plain["r_geo"] < -0.05).all()
+
+    dyn = torch.zeros(P, HH, WW)
+    dyn[:, : HH // 2, : WW // 2] = 1.0
+    out_masked = compute_pair_rewards(**inputs, dyn_mask=dyn)
+    assert torch.allclose(out_masked["r_geo"], torch.zeros(P), atol=1e-5)
+    assert torch.allclose(out_masked["dyn_fracs"], torch.full((P,), 0.25), atol=1e-5)
+
+    # Excusing 75% of the frame hits the dyn_floor: remaining-perfect pixels
+    # cannot carry more than 1/dyn_floor of their weight
+    dyn_big = torch.zeros(P, HH, WW)
+    dyn_big[:, :, : int(WW * 0.75)] = 1.0
+    inputs2 = perfect_inputs()
+    inputs2["flow_pred"][:, :, :, : int(WW * 0.75)] += 20.0
+    out_floor = compute_pair_rewards(**inputs2, dyn_mask=dyn_big)
+    expected = 0.25 / 0.5 - 1.0   # kept-perfect fraction / dyn_floor - 1
+    assert torch.allclose(out_floor["r_geo"], torch.full((P,), expected), atol=1e-4)
+
+
 def test_confidence_gating_reports_coverage():
     inputs = perfect_inputs()
     conf_pair = torch.zeros(P, HH, WW)

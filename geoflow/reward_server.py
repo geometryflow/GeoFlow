@@ -265,9 +265,50 @@ def warp_image_batch(imgs, flows, device):
                           padding_mode="zeros", align_corners=True)
 
 
+def compute_dynamic_mask(epe_norm, noc_mask=None, thresh=0.25, blur_ks=15,
+                         blob_frac=0.6, max_dynamic_frac=0.5):
+    """Per-pixel dynamic-content mask from the flow-vs-rigid-flow residual.
+
+    A pixel is "dynamic" when the predicted flow coherently disagrees with
+    the rigid (depth + camera pose) flow: high normalized EPE that survives
+    spatial smoothing (blob-like, not scattered estimator noise) and — when
+    an occlusion mask is available — is not explained by occlusion.
+
+    Guard rails against reward hacking (warping artifacts are also coherent
+    non-rigid motion): the mask only ever excuses the EPE factor of R_geo
+    (depth consistency and the DINO term still apply), and callers cap the
+    excused area via dyn_floor. If more than max_dynamic_frac of a frame
+    is "dynamic", the mask is voided for that pair — a scene that is
+    mostly non-rigid is indistinguishable from incoherence.
+
+    Args:
+        epe_norm: (P, H, W) normalized flow disagreement.
+        noc_mask: (P, H, W) non-occlusion mask, or None.
+
+    Returns:
+        dyn_mask: (P, H, W) float, 1 = dynamic (to be excused from EPE).
+    """
+    import torch
+    import torch.nn.functional as TF
+
+    raw = (epe_norm > thresh).float()
+    if noc_mask is not None:
+        raw = raw * noc_mask  # occluded pixels are handled by noc, not dyn
+    # Spatial coherence: keep only pixels whose neighbourhood is mostly
+    # disagreeing too (box filter ≈ cheap blob test).
+    density = TF.avg_pool2d(raw.unsqueeze(1), blur_ks, stride=1,
+                            padding=blur_ks // 2).squeeze(1)
+    dyn = (raw > 0.5) & (density > blob_frac)
+    dyn = dyn.float()
+    # Void the mask where "dynamic" covers most of the frame
+    frac = dyn.mean(dim=(1, 2), keepdim=True)
+    return torch.where(frac <= max_dynamic_frac, dyn, torch.zeros_like(dyn))
+
+
 def compute_pair_rewards(flow_pred, flow_rigid, depth_tgt, depth_warped,
                          feats_src, feats_warped, flow_warp_ok, conf_pair=None,
-                         noc_mask=None, noc_floor=0.3):
+                         noc_mask=None, noc_floor=0.3,
+                         dyn_mask=None, dyn_floor=0.5):
     """The GeoFlow reward, computed for a batch of frame pairs at once.
 
         R = ½·R_geo + ½·R_dino
@@ -342,12 +383,22 @@ def compute_pair_rewards(flow_pred, flow_rigid, depth_tgt, depth_warped,
     geo_count_full = geo_weights.sum(dim=(1, 2))
     if noc_mask is not None:
         geo_weights = geo_weights * noc_mask
+    geo_count_noc = geo_weights.sum(dim=(1, 2))
+    if dyn_mask is not None:
+        # Dynamic pixels: the rigid warp (EPE and depth factors alike) is
+        # invalid — exclude from the geo average. The DINO term still
+        # scores them. dyn_floor bounds how much can be excused.
+        geo_weights = geo_weights * (1.0 - dyn_mask)
 
     geo_sum = (geo_quality * geo_weights).sum(dim=(1, 2))
     geo_count = geo_weights.sum(dim=(1, 2)).clamp(min=1e-6)
+    if dyn_mask is not None:
+        geo_count = torch.maximum(geo_count, dyn_floor * geo_count_noc)
     if noc_mask is not None:
         geo_count = torch.maximum(geo_count, noc_floor * geo_count_full)
     r_geo = geo_sum / geo_count - 1.0                             # (P,)
+    dyn_fracs = (dyn_mask.mean(dim=(1, 2)) if dyn_mask is not None
+                 else torch.zeros(P, device=device))
 
     # R_dino — vectorised. feats_warped is the target warped onto the source
     # grid, so it is compared against the *source* features.
@@ -387,6 +438,7 @@ def compute_pair_rewards(flow_pred, flow_rigid, depth_tgt, depth_warped,
         "rigid_ratios": rigid_ratios,
         "gating_coverages": gating_coverages,
         "dino_counts": dino_counts_raw,
+        "dyn_fracs": dyn_fracs,
     }
 
 
@@ -407,6 +459,7 @@ class FastRewardWorker:
         dino_model: str = "facebook/dinov2-base",
         use_confidence_gating: bool = False,
         use_occlusion_masking: bool = False,
+        use_dynamic_masking: bool = False,
         use_long_pairs: bool = True,
         long_pair_gap: int = 8,
         long_pair_stride: int = 4,
@@ -424,6 +477,7 @@ class FastRewardWorker:
         self.process_res = process_res
         self.use_confidence_gating = use_confidence_gating
         self.use_occlusion_masking = use_occlusion_masking
+        self.use_dynamic_masking = use_dynamic_masking
         self.use_long_pairs = use_long_pairs
         self.long_pair_gap = long_pair_gap
         self.long_pair_stride = long_pair_stride
@@ -617,6 +671,17 @@ class FastRewardWorker:
             fb_sq = ((flow_pred + flow_bwd_at_src) ** 2).sum(dim=1)  # (P, H, W)
             mag_sq = (flow_pred ** 2).sum(dim=1) + (flow_bwd_at_src ** 2).sum(dim=1)
             noc_mask = (fb_sq < 0.01 * mag_sq + 0.5).float()
+
+        # 6c. Dynamic-content mask from the flow-vs-rigid residual: coherent
+        # disagreement blobs are moving objects; excuse them from the (rigid)
+        # geo term. Bounded by dyn_floor inside compute_pair_rewards.
+        dyn_mask = None
+        if self.use_dynamic_masking:
+            diff = flow_pred - flow_rigid
+            epe_pre = torch.sqrt((diff ** 2).sum(dim=1))
+            mag_pre = (torch.sqrt((flow_pred ** 2).sum(dim=1))
+                       + torch.sqrt((flow_rigid ** 2).sum(dim=1)) + 5)
+            dyn_mask = compute_dynamic_mask(epe_pre / mag_pre, noc_mask=noc_mask)
         t_dino_warp = time.time()
 
         # 7. Compute all rewards — fully vectorised on GPU
@@ -632,6 +697,7 @@ class FastRewardWorker:
             flow_warp_ok=flow_warp_ok,
             conf_pair=conf_pair,
             noc_mask=noc_mask,
+            dyn_mask=dyn_mask,
         )
         r_combined = reward_out["r_combined"]
         r_geo = reward_out["r_geo"]
@@ -765,6 +831,7 @@ class FastRewardWorker:
             "mean_r_dino_long": (float(np.mean([p["r_dino"] for p in long_pair_results]))
                                  if long_pair_results else None),
             "mean_noc_coverage": float(noc_mask.mean()) if noc_mask is not None else 1.0,
+            "mean_dyn_frac": float(reward_out["dyn_fracs"].mean().cpu()),
             "mean_flow_px": mean_flow_px,
             "num_pairs": P,
             "num_long_pairs": len(long_pair_results),
@@ -829,6 +896,7 @@ def make_app(args):
         dino_model=args.dino_model,
         use_confidence_gating=args.use_confidence_gating,
         use_occlusion_masking=args.use_occlusion_masking,
+        use_dynamic_masking=args.use_dynamic_masking,
         use_long_pairs=not args.no_long_pairs,
         long_pair_gap=args.long_pair_gap,
         long_pair_stride=args.long_pair_stride,
@@ -949,6 +1017,9 @@ def main():
     parser.add_argument("--dino-model", default="facebook/dinov2-base")
     parser.add_argument("--use-confidence-gating", action="store_true")
     parser.add_argument("--use-occlusion-masking", action="store_true")
+    parser.add_argument("--use-dynamic-masking", action="store_true",
+                        help="Excuse coherent flow-vs-rigid disagreement blobs "
+                             "(moving objects) from the geo term")
     parser.add_argument("--no-long-pairs", action="store_true",
                         help="Disable long-range (t, t+gap) drift pairs")
     parser.add_argument("--long-pair-gap", type=int, default=8)

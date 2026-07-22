@@ -36,6 +36,7 @@ OUT = os.environ.get(
 SKIP_DINO_DIR = os.environ.get("PROBE_SKIP_DINO_DIR", "0") == "1"
 USE_OCC = os.environ.get("PROBE_OCC", "0") == "1"
 USE_CONF = os.environ.get("PROBE_CONF", "0") == "1"
+USE_DYN = os.environ.get("PROBE_DYN", "0") == "1"
 
 N_FRAMES = 16
 BASE_STRIDE = 4
@@ -196,6 +197,7 @@ def main():
         dino_model="facebook/dinov2-base",
         use_confidence_gating=USE_CONF,
         use_occlusion_masking=USE_OCC,
+        use_dynamic_masking=USE_DYN,
     )
     print(f"use_occlusion_masking={USE_OCC} out={OUT}", flush=True)
 
