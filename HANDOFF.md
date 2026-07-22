@@ -291,6 +291,16 @@ the dynamic-object probe with the nomask checkpoint (-0.140 = Large).
 Speed: Giant 3.9 s/video, PAGE-4D 3.7 vs Large ~2.4 (+~60%).
 DECISION: stay on DA3-Large. Giant's nominal +1-3 pairs is not worth 60%
 more reward-server latency in training.
+DYNAMIC MASKING SHIPPED (2026-07-22, commit 62f67af, Jan's direction):
+the flow-vs-rigid-flow residual is now itself the dynamics mask —
+`compute_dynamic_mask` (EPE blobs surviving a spatial-coherence test,
+occlusion-excluded) excuses moving-object pixels from the geo term only;
+DINO still scores them. Guards: dyn_floor=0.5, mask voided if >50% of
+frame is dynamic. Opt-in `--use-dynamic-masking`. Validated: dyn-object
+penalty shrinks, shuffle/morph gaps IMPROVE slightly (no forgiveness
+leak), slope unchanged, human agreement (score) 73.6->75.3%. Recommended
+ON for the canary run alongside --use-occlusion-masking.
+
 MASK EXPERIMENT (run 2026-07-22, after Jan asked): checkpoint_mask.pt
 loaded with inference-time masking active (VGGT(mask_hold_start=big)),
 SpatialMaskHead hooked, mask fed through the confidence-gating channel
