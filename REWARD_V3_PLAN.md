@@ -1,6 +1,14 @@
 # GeoFlow Reward v3 — Deformation-Centric Improvement Plan
 
-Status: PROPOSAL for discussion (2026-07-27). Author: Claude (with Jan).
+Status: REVISED after Codex review (2026-07-27, rev 2). Author: Claude (with Jan).
+Review response: see git history / conversation; all nine findings adjudicated
+(7 agree, 2 partially agree). Major changes in rev 2: P0 hardening now blocks
+everything; locked-holdout + non-inferiority protocol added; P3 restructured
+into P3a (D4RT visibility, first) and P3b (fixed multi-scale chord graph,
+contingent on a track-sensitivity gate); stability-clustering removed as
+circular; "camera-invariant by construction" claim retracted (track noise is
+motion-correlated — measured: D4RT wander 0.0027 on real camera motion vs
+0.0012 static).
 Reviewer: this document is written to be critiqued by another model/person
 without access to our conversation history — context is summarized below.
 Companion docs: `HANDOFF.md` (full project state), commit history on `main`.
@@ -68,16 +76,41 @@ Ordered by (expected value ÷ effort). Each must pass the standard battery
 real−shuffle gap, real−morph gap, real−static gap, motion slope on real
 footage, anti-motion accuracy.
 
-### P1. Surface-normal consistency term  [afternoon; try first]
+### P0. Operational hardening  [BLOCKING — before anything below]
+Error sentinel: /score returns -1.0 into GRPO groups on failure — replace
+with skip marker + client-side drop. Client retry 1000 -> 3, fail loudly.
+Unblock the async dispatcher (queue.put can stall the event loop).
+
+### P0b. Locked holdout + non-inferiority tolerances  [before any v3 eval]
+The 500 labels and 3 probe scenes have been reused across many config
+decisions (valid Codex criticism: forking paths). Lock NOW: stratified 40%
+of test-retest-confirmed decisive pairs + all tie controls + 2 fresh DL3DV
+scenes, used only at ship decisions (one look per proposal, logged here).
+Proposed tolerances (Jan to ratify): corruption gaps -0.02 abs max, motion
+slope +0.02 max, holdout agreement -2 pairs max, confirmed anti-motion
+accuracy no decrease.
+
+### P1'. Graded-warp generator  [prerequisite for the matrix]
+Promoted from P5: slowly-accumulating TPS/elastic warps of parametric
+amplitude on clean DL3DV clips. Standard sensitivity measurement for every
+candidate: report minimum detectable amplitude (px) at each camera-motion
+stride. Doubles later as P5 training data.
+
+### P1. Surface-normal consistency term  [afternoon]
 Compute normal maps from the DA3 depth we already have (finite differences
 + intrinsics), warp source normals to target with the rigid transform
 (rotating normals by R_rel), compare to target normals. Rationale:
 deformations change local surface *shape*; normals are depth derivatives
 and amplify high-frequency geometric change that absolute depth smooths
 over. Integration: an extra factor in `geo_quality` or a third term.
-Risks: depth-noise amplification (derivatives are noisy — needs smoothing
-and confidence gating); may re-penalize motion via estimator noise (check
-motion sweep).
+Codex point (accepted): NOT independent information — same depth map,
+different frequency weighting; also adds an R_rel error channel via the
+normal rotation. Ship criterion is therefore INCREMENTAL: graded-warp
+detection curves for depth-only vs depth+normals; drop unless minimum
+detectable amplitude improves at equal motion slope.
+Risks: derivative noise amplification; motion-coupled R_rel error.
+Complementarity: normals are curvature-sensitive — the natural detector
+for bending-without-stretching, which P3b's local distances miss (see F3).
 
 ### P2. Worst-region (spatial percentile) aggregation  [afternoon]
 Failures at the frontier are local; the spatial mean dilutes them (the
@@ -85,33 +118,38 @@ min-blend only fixes temporal dilution). Replace/augment per-pair spatial
 mean with a "worst k% of patches" statistic (e.g., mean of the worst 5%
 patch scores), which is locality-sensitive but noise-bounded (unlike a
 pixel min). Risks: raises variance on legitimate hard content (thin
-structures); tune k on the probe suite; may interact with the dyn/noc
-masks (excused regions must not be eligible as "worst").
+structures); tune k on the probe suite.
+Mask interaction (Codex, accepted in part): dyn_mask gates GEO only
+(reward_server.py:391) — the DINO channel cannot be blinded by it.
+Rule: percentiles computed post-mask, per term, on 1-patch-ERODED masks
+(kills boundary artifacts). New mandatory probe: "corrupted dynamic
+object" — translating patch whose content morphs; dyn excuses its geo
+term, the DINO tail must still catch it, else P2 ships DINO-only.
 
-### P3. Track-based isometry violation  [1–2 weeks; the principled bet]
-Definitionally measures deformation. Using D4RT point tracks (already
-integrated in a probe; ~2 s/video for a 240-track grid, Apache-2.0):
-- Track a grid through the clip; take per-track 3D positions (frame-0
-  reference frame).
-- For pairs of tracked points (i, j), compute d_ij(t) = ||X_i(t)−X_j(t)||.
-  In any rigid configuration d_ij is constant under ALL camera motion.
-- Deformation energy = robust dispersion of d_ij(t) over time, restricted
-  to point pairs that are near in space (same-object prior) and co-visible.
-- Piecewise-rigidity for legitimate articulation: cluster tracks into
-  locally-rigid groups (e.g., graph clustering on pairwise d-stability),
-  penalize only within-cluster stretch; number/size of clusters is itself
-  a diagnostic.
-Key properties: camera-invariant by construction (no motion tax possible
-from camera movement), occlusion-robust (a distance needs only both
-endpoints visible), horizon = whole clip (fixes trajectory blindness).
-Risks: D4RT is an unofficial reproduction — its 3D tracks were flat/stable
-in our simmering probe (wander3d ≈ constant), suggesting heavy smoothing
-that may hide small deformations; must first verify sensitivity on
-synthetic warps of known amplitude (see P5's data generator). Fallback
-track sources: SpaTrackerV2, or 2D tracks + our DA3 depth lifted to 3D.
-Anti-hacking: a policy could emit videos that break the tracker
-(visibility collapse) — so low track-coverage must be penalized, not
-excused (same coverage-floor pattern as noc/dyn masks).
+### P3a. D4RT visibility-coverage term  [first track-based experiment]
+(Reordered per review: evaluate BEFORE isometry.) In the probe, ALL the
+discriminative signal lived in D4RT's visibility/confidence heads (morph
+control: 97% of in-frame tracks unexplained-invisible; simmering 3-11.5%
+vs clean 0-0.5%), while 3D positions were flat everywhere. Build:
+unexplained-invisibility term with a z-buffer occlusion test (D4RT's own
+depth) to remove the real-footage confound (21.5% raw), plus track-
+coverage floor so tracker collapse is penalized, never excused.
+
+### P3b. Fixed multi-scale chord stability  [contingent]
+Rev 2 of the isometry idea, restructured per review:
+- NOT "camera-invariant by construction": track noise is motion-
+  correlated (measured — D4RT wander 0.0027 real camera motion vs 0.0012
+  static, zero true deformation). Requires motion-conditional calibration
+  and the motion-sweep gate.
+- NO stability clustering (circular: deforming objects fragment into
+  internally-stable clusters and escape). Fixed spatial-neighborhood
+  graph anchored at t=0; legitimate articulation handled by the existing
+  floored dynamic mask, not by clustering.
+- MULTI-SCALE chords (near-neighbor edges miss bending, which is locally
+  near-isometric; long chords across the object change under bending).
+GATE: proceeds only if the P1' sensitivity check shows the track
+substrate detects <=8 px accumulated warps at stride-4 motion; else
+fall back to 2D tracks + own DA3 depth, or drop.
 
 ### P4. Foveated second pass  [2–4 days]
 Two-tier scoring: current global pass; then crop top-K suspicious regions
@@ -153,6 +191,15 @@ not training data.
 
 ## 4. Validation protocol (non-negotiable, learned the hard way)
 
+0. EXPERIMENT MATRIX (converged with review): every candidate (P1, P2,
+   P3a, P3b) runs all four columns — graded synthetic deformation (P1'
+   generator), real-footage motion sweep, confirmed-failure set, and
+   corruption resistance (shuffle/morph/static gaps within P0b
+   tolerances). Advance rule: min detectable amplitude <= 4 px at
+   stride-4 motion; rho(term, motion) <= 0.2 on clean real footage; no
+   confirmed-failure regression; corruption gaps within tolerance.
+   Dev-set iterations free; ONE locked-holdout look per proposal.
+
 1. Probe suite must not regress on ANY axis (each past improvement broke
    an axis on the first attempt: occlusion masking forgave shuffle until
    floored; long pairs re-taxed motion until flow-gated).
@@ -168,21 +215,28 @@ not training data.
 5. Motion neutrality: ρ(score, motion) on real footage must stay ≈0;
    anti-motion confirmed-pair accuracy must not drop.
 
-## 5. Suggested sequence
+## 5. Sequence (rev 2)
 
-1. P1 + P2 prototyped and put through the battery (this week; both are
-   afternoon-sized with the harness ready).
-2. P5's *data generator* built early even if the detector waits — it
-   upgrades validation for everything else (graded sensitivity curves).
-3. P3 sensitivity check on generator output; if D4RT tracks can see
-   ≥X-px warps, build the isometry term; else evaluate fallback trackers.
-4. P4 only if P1/P2/P3 leave the confirmed-failure set unsolved.
-5. P6 calibration last (it tunes decision quality, not perception).
-6. Canary GRPO run does not wait for any of this: current committed
-   config (occ+dyn masking, motion floor 1.5 px) is validated and ready;
-   v3 terms join later runs.
+1. P0 operational hardening — BLOCKING, immediately.
+2. P0b lock holdout, Jan ratifies tolerances.
+3. P1' graded-warp generator (prerequisite for the matrix).
+4. P1 + P2 through the matrix.
+5. P3a D4RT visibility term through the matrix.
+6. P3b only if its sensitivity gate passes.
+7. P4 only if the confirmed-failure set survives P1-P3a.
+8. P6 calibration last; P5 detector is the long pole and awaits Jan's
+   decision on learned-term admissibility (see §6).
+9. Canary GRPO run: after P0 ONLY — does not wait for any v3 term.
 
-## 6. Open questions for review
+## 6. Open decisions (Jan)
+
+1. Ratify P0b tolerance values (or tighten).
+2. Holdout composition: confirmed-frontier labels only vs all rounds.
+3. P5 learned detector: admissible in the TRAINING reward, or eval-only?
+4. D4RT in the training loop: ~+2 s/video and +VRAM per worker — budget?
+5. Targeted rating round on corrupted-dynamic-object pairs?
+
+## 6b. Original open questions (kept for reference)
 
 - P3: is pairwise-distance dispersion the right robust statistic, or
   should it be a low-rank/Procrustes residual per cluster (fit best rigid
