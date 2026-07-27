@@ -307,6 +307,21 @@ def test_dynamic_mask_excuses_geo_but_respects_floor():
     assert torch.allclose(out_floor["r_geo"], torch.full((P,), expected), atol=1e-4)
 
 
+def test_return_maps_is_diagnostic_only():
+    inputs = perfect_inputs()
+    inputs["flow_pred"] = inputs["flow_pred"] + 5.0
+    out_plain = compute_pair_rewards(**inputs)
+    out_maps = compute_pair_rewards(**inputs, return_maps=True)
+    for k in ("r_combined", "r_geo", "r_dino"):
+        assert torch.equal(out_plain[k], out_maps[k])
+    m = out_maps["maps"]
+    for k in ("epe_norm", "depth_rel_err", "geo_quality", "cos_dist"):
+        assert k in m
+    assert m["epe_norm"].shape == (P, HH, WW)
+    assert m["cos_dist"].shape == (P, PH, PW)
+    assert "maps" not in out_plain
+
+
 def test_confidence_gating_reports_coverage():
     inputs = perfect_inputs()
     conf_pair = torch.zeros(P, HH, WW)

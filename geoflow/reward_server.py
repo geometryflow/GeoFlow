@@ -308,7 +308,7 @@ def compute_dynamic_mask(epe_norm, noc_mask=None, thresh=0.25, blur_ks=15,
 def compute_pair_rewards(flow_pred, flow_rigid, depth_tgt, depth_warped,
                          feats_src, feats_warped, flow_warp_ok, conf_pair=None,
                          noc_mask=None, noc_floor=0.3,
-                         dyn_mask=None, dyn_floor=0.5):
+                         dyn_mask=None, dyn_floor=0.5, return_maps=False):
     """The GeoFlow reward, computed for a batch of frame pairs at once.
 
         R = ½·R_geo + ½·R_dino
@@ -431,7 +431,7 @@ def compute_pair_rewards(flow_pred, flow_rigid, depth_tgt, depth_warped,
 
     r_combined = 0.5 * r_geo + 0.5 * r_dino                       # (P,)
 
-    return {
+    out = {
         "r_combined": r_combined,
         "r_geo": r_geo,
         "r_dino": r_dino,
@@ -440,6 +440,17 @@ def compute_pair_rewards(flow_pred, flow_rigid, depth_tgt, depth_warped,
         "dino_counts": dino_counts_raw,
         "dyn_fracs": dyn_fracs,
     }
+    if return_maps:
+        # Diagnostic only — never used in score computation.
+        out["maps"] = {
+            "epe_norm": epe_norm,
+            "depth_rel_err": depth_rel_err,
+            "geo_quality": geo_quality,
+            "geo_weights": geo_weights,
+            "cos_dist": cos_dist,
+            "dino_weights": dino_weights,
+        }
+    return out
 
 
 # ===========================================================================
@@ -555,7 +566,8 @@ class FastRewardWorker:
     # Score a video — everything on GPU
     # -------------------------------------------------------------------
 
-    def score_video(self, png_frames: list[bytes], fps: float) -> dict:
+    def score_video(self, png_frames: list[bytes], fps: float,
+                    export_maps: bool = False) -> dict:
         torch = self.torch
         TF = self.TF
         device = self.device
@@ -698,6 +710,7 @@ class FastRewardWorker:
             conf_pair=conf_pair,
             noc_mask=noc_mask,
             dyn_mask=dyn_mask,
+            return_maps=export_maps,
         )
         r_combined = reward_out["r_combined"]
         r_geo = reward_out["r_geo"]
@@ -816,6 +829,22 @@ class FastRewardWorker:
                 })
 
         t_end = time.time()
+        maps_out = None
+        if export_maps:
+            m = reward_out["maps"]
+            to_np = lambda t: t.detach().float().cpu().numpy()
+            maps_out = {k: to_np(v) for k, v in m.items()}
+            maps_out["dyn_mask"] = to_np(dyn_mask) if dyn_mask is not None else None
+            maps_out["noc_mask"] = to_np(noc_mask) if noc_mask is not None else None
+            maps_out["flow_valid_patches"] = to_np(flow_valid_patches)
+            maps_out["conf"] = (to_np(confs_proc) if self.use_confidence_gating else None)
+            maps_out["frames"] = to_np(all_frames)
+            if long_out is not None and "maps" not in long_out:
+                pass
+            if long_out is not None:
+                maps_out["long_pair_srcs"] = np.asarray(srcs)
+                maps_out["long_r_geo"] = to_np(long_out["r_geo"])
+                maps_out["long_r_dino"] = to_np(r_dino_long)
         return {
             "score": float(score),
             "mean_R": float(r_combined_np.mean()),
@@ -837,6 +866,7 @@ class FastRewardWorker:
             "num_long_pairs": len(long_pair_results),
             "pairs": pair_results,
             "long_pairs": long_pair_results,
+            "maps": maps_out,
             "elapsed": t_end - t0,
             "timing": {
                 "decode": t_decode - t0,
