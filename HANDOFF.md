@@ -231,6 +231,32 @@ disguise — the property that decides GRPO collapse (cf. the
 epipolar-trained checkpoint). Raw agreement is the wrong headline metric;
 do not re-litigate from that number alone.
 
+### Anti-motion re-rating (2026-07-27, Jan's test-retest) — labels were half-soft; reward partially rehabilitated
+
+Jan blind-re-rated the 68 anti-motion pairs + 32 camouflage controls
+(manifest eval_data/rating_pairs_rerate.json, ratings
+eval_data/ratings_rerate.jsonl; provenance in pair["orig"]). Results:
+- Label reliability: ties are GOLD (14/14 reproduced). Decisive picks at
+  the quality frontier are ~half soft: anti-motion 28/68 confirmed,
+  38 dissolved to tie, 2 reversed; decisive controls similar (9/18).
+  Same-session swapped-dup consistency (93-100%) measures something much
+  stronger than day-scale test-retest on hard pairs.
+- The reward's margins PREDICTED dissolution: dissolved pairs had median
+  margin 0.026 (inside the tie band; 20/38 below 0.03) vs confirmed
+  0.046. Where the reward said "too close to call", Jan's second viewing
+  agreed. The instrument was partly better than the labels.
+- On the 28 CONFIRMED anti-motion pairs: current score 16/28 (57%),
+  epipolar 17/28, old 13/28 (46%), met3r 11/28 (39%) — ours above
+  chance, met3r/old still at/below; n too small for significance.
+- Of the 11 "confident inversions", only 4 survive (6 dissolved, 1
+  flipped TO the reward). The "disjoint perceptual failure modes"
+  concern shrinks accordingly — real but ~4 exemplars, not 11.
+- IMPLICATION for earlier numbers: rounds 4-5 accuracy (65-70%) and the
+  margin-gradient collapse were measured against ~50%-soft labels and
+  therefore UNDERSTATE the reward at the frontier. Future eval rounds
+  on strong models should use test-retest-confirmed labels (rate twice,
+  keep stable pairs) before drawing conclusions.
+
 ### 5b. Operational hardening (do before any long training run)
 
 - `reward_server.py /score`: a failed video returns `score=-1.0` — inside a
