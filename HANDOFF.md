@@ -188,6 +188,31 @@ Also generated (2026-07-15/16): `wan14b_geo_hard` (240p, round-4 manifest,
 unrated) and `wan14b_geo_hard_480p` (overnight full-res, round-5) — same
 prompts, enables cross-scale and res-sensitivity checks.
 
+### Rounds 4-5 (2026-07-27): 14B within-model — the frontier gets harder
+
+Jan rated both 14B sets (240p round 4: 43 decisive, self-cons 93%;
+480p round 5: 37 decisive, self-cons 100%). Videos scored with old +
+current (occ+dyn) configs, plus round-3 1.3B rescored with the current
+config for a clean scale comparison. Findings:
+- 14B fails less: 37-43 decisive pairs vs 59 for 1.3B on the same
+  geo-hard prompts. Reward confirms scale helps: same-config score
+  1.3B -0.133 -> 14B-480p -0.120, 14B better on 28/49 prompts.
+- Reward accuracy DROPS on 14B pairs: new score 64.9-67.4%, old
+  67.4-70.3% (n=37-43, CI ±15%; all n.s. vs each other). And the
+  margin-accuracy gradient VANISHES (above-median-margin accuracy
+  63-68% vs 76-97% in rounds 1-3): near the quality frontier the
+  reward's confident calls are no longer reliably right. Training
+  implication: signal quality degrades as the policy improves — expect
+  diminishing GRPO returns late in training; the canary should track
+  margin distributions over time.
+- Resolution matters to the reward: the SAME model at 240p scores
+  -0.145 vs -0.120 at 480p — estimator degradation. Never compare
+  reward scores across resolutions; score at training resolution.
+- Half-res rating methodology: decisive rate and reward accuracy
+  roughly match full-res, but the motion-baseline structure differs
+  (pick-slower 72% at 240p vs 57% at 480p). Usable in a pinch for
+  within-model eval; prefer full-res.
+
 ### 5b. Operational hardening (do before any long training run)
 
 - `reward_server.py /score`: a failed video returns `score=-1.0` — inside a
