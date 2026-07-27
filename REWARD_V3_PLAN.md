@@ -1,6 +1,9 @@
 # GeoFlow Reward v3 — Deformation-Centric Improvement Plan
 
-Status: REVISED after Codex review (2026-07-27, rev 2). Author: Claude (with Jan).
+Status: rev 3 — full-review response applied (2026-07-27). See
+`REWARD_V3_CODEX_REVIEW.md` (review) and `REWARD_V3_RESPONSE.md`
+(point-by-point response, all 11 findings). Previously: rev 2 against a
+summary of the review. Author: Claude (with Jan).
 Review response: see git history / conversation; all nine findings adjudicated
 (7 agree, 2 partially agree). Major changes in rev 2: P0 hardening now blocks
 everything; locked-holdout + non-inferiority protocol added; P3 restructured
@@ -79,7 +82,9 @@ footage, anti-motion accuracy.
 ### P0. Operational hardening  [BLOCKING — before anything below]
 Error sentinel: /score returns -1.0 into GRPO groups on failure — replace
 with skip marker + client-side drop. Client retry 1000 -> 3, fail loudly.
-Unblock the async dispatcher (queue.put can stall the event loop).
+Unblock the async dispatcher (queue.put can stall the event loop). Remove
+the accepted-but-unused `fps` request parameter (F4). Freeze a
+reproducible v2 baseline: see §7 Canary configuration.
 
 ### P0b. Locked holdout + non-inferiority tolerances  [before any v3 eval]
 The 500 labels and 3 probe scenes have been reused across many config
@@ -109,6 +114,11 @@ normal rotation. Ship criterion is therefore INCREMENTAL: graded-warp
 detection curves for depth-only vs depth+normals; drop unless minimum
 detectable amplitude improves at equal motion slope.
 Risks: derivative noise amplification; motion-coupled R_rel error.
+Implementation constraints (F5, adopted): separate weighted term — never a
+factor multiplied into geo_quality; smooth depth before differentiation;
+erode masks at depth discontinuities and occlusion boundaries; rotate
+source normals into the target camera frame; report motion slope and
+resolution dependence explicitly.
 Complementarity: normals are curvature-sensitive — the natural detector
 for bending-without-stretching, which P3b's local distances miss (see F3).
 
@@ -125,6 +135,16 @@ Rule: percentiles computed post-mask, per term, on 1-patch-ERODED masks
 (kills boundary artifacts). New mandatory probe: "corrupted dynamic
 object" — translating patch whose content morphs; dyn excuses its geo
 term, the DINO tail must still catch it, else P2 ships DINO-only.
+F6 (full review), adopted: P2 is a BLENDED patch-level CVaR (mean + tail;
+never a replacement for the mean), with a minimum valid-patch count and
+coverage-aware normalization; probes on legitimate thin structures and
+depth boundaries. Sharper exploit noted: deformation ON a moving object
+produces the same flow-vs-rigid blob the dyn mask excuses from geo — the
+DINO channel (structurally unaffected by dyn masking) plus the probe
+above is the near-term guard; the principled fix is routing (static
+regions -> rigid reward; persistent dynamic regions -> P3a/P3b track
+consistency), which is exactly the P3 track's role. P2 addresses spatial
+dilution only, not trajectory blindness.
 
 ### P3a. D4RT visibility-coverage term  [first track-based experiment]
 (Reordered per review: evaluate BEFORE isometry.) In the probe, ALL the
@@ -147,11 +167,28 @@ Rev 2 of the isometry idea, restructured per review:
   floored dynamic mask, not by clustering.
 - MULTI-SCALE chords (near-neighbor edges miss bending, which is locally
   near-isometric; long chords across the object change under bending).
+- Statistic (F2, adopted + amended): per fixed edge,
+  e_ij = MAD_t( log((d_ij(t)+eps)/(d_ij(t_ref)+eps)) ), with PER-FRAME
+  MEDIAN-LOG-RATIO NORMALIZATION subtracted first — monocular scale drift
+  is common-mode across all edges and must not read as deformation.
+- Pipeline = the review's "simplest promising v3": sparse persistent
+  tracks -> fixed reference-frame graph -> local+medium edge-length
+  variation -> visibility/coverage floor -> deformation term. Stop early
+  if graded-warp detection fails near human-visible amplitude OR a
+  material negative motion slope appears on the real-video sweep.
 GATE: proceeds only if the P1' sensitivity check shows the track
 substrate detects <=8 px accumulated warps at stride-4 motion; else
 fall back to 2D tracks + own DA3 depth, or drop.
 
-### P4. Foveated second pass  [2–4 days]
+### P4. Foveated second pass  [conditional; 2–4 days]
+F9 (adopted): crop selection by current-reward residuals is circular —
+the regions the reward cannot see are the ones it will not crop. Crop set
+= fixed fractions of (persistent-dyn regions, RANDOM crops,
+residual-ranked crops). Runtime measured, not assumed; crop-pass scores
+calibrated separately (resolution shifts scores ~0.025, measured
+240p-vs-480p). Remains conditional on P1–P3a leaving confirmed failures
+unsolved.
+(Original description follows.)
 Two-tier scoring: current global pass; then crop top-K suspicious regions
 (highest DINO-distance or EPE-residual blobs, or persistent dyn-mask
 blobs) at native resolution, re-run the DINO comparison (and optionally
@@ -172,22 +209,31 @@ is parametric ⇒ train down to the human perceptual threshold, and the
 generator doubles as a graded probe suite for ALL other proposals.
 This attacks the perceptual-floor problem directly with supervision,
 rather than hoping hand-designed invariants capture it.
-Risks: synthetic-to-generated domain gap (synthetic warps are smooth
-diffeomorphisms; generation artifacts include texture changes/identity
-swaps — mitigate with an artifact-type mix: warps + local
-crossfade/inpaint corruption); as a *learned* term it is itself
-Goodhartable — keep its weight modest and monitor during training.
+Shortcut controls (F8, adopted wholesale — shipping gate):
+- identical resampling pipeline on positives AND negatives (negatives
+  pass through identity/rigid/affine/camera-consistent warps in the same
+  interpolator, so "was resampled" is not a separating feature);
+- motion distributions matched between classes;
+- entire corruption FAMILIES held out, not just videos;
+- evaluation on untouched real generated failures required;
+- positive set mixes appearance-preserving deformation with appearance
+  corruption.
+Detection performance on the generator's own distribution is explicitly
+INSUFFICIENT for shipping. As a learned term it is itself Goodhartable —
+weight modest, monitored during training; admissibility in the training
+reward is an open Jan decision (§6).
 Jan's 500 ratings (and future rounds) serve as calibration/validation,
 not training data.
 
-### P6. Cheap decision-sharpeners  [hours each, weight-tuning class]
-- Motion-conditional calibration: score residual vs expected-score-at-
-  motion curve fitted on real footage (removes residual slope, sharpens
-  frontier margins).
-- Ensemble disagreement as confidence: where DA3/Pi3/Omega scores
-  disagree, down-weight the pair (GRPO advantage shrinks where the signal
-  is estimator noise). Costs an extra backbone pass — probably reserve
-  for eval, not training.
+### P6. Decision-sharpeners — EVALUATION-ONLY (demoted per F10)
+- Motion-conditional calibration: can overcorrect into a motion SUBSIDY
+  and encodes the calibration set's content distribution. Training-side
+  adoption only if the canary demonstrates residual motion bias that has
+  no direct fix, and then in a bounded form.
+- Ensemble disagreement: down-weighting makes uncertainty NEUTRAL, and
+  neutral beats negative — a penalized policy will steer toward
+  estimator-confusing content. If ever used: pessimistic treatment or
+  explicit skip with coverage accounting, never silent neutrality.
 
 ## 4. Validation protocol (non-negotiable, learned the hard way)
 
@@ -199,6 +245,15 @@ not training data.
    stride-4 motion; rho(term, motion) <= 0.2 on clean real footage; no
    confirmed-failure regression; corruption gaps within tolerance.
    Dev-set iterations free; ONE locked-holdout look per proposal.
+
+0b. STATISTICS (F3/F11, adopted): dev probe set vs LOCKED holdout with
+   unseen scenes AND unseen corruption parameters; bootstrap CIs on every
+   axis (scene- and pair-level resampling); primary acceptance metrics
+   designated ex ante, everything else diagnostic. Any weight fitting
+   against human labels uses prompt+video-GROUPED cross-validation,
+   non-negative strongly-regularized weights, probe/anti-hacking metrics
+   as hard constraints, and reported weight uncertainty (effective N is
+   far below the nominal 500; confirmed anti-motion labels number 28).
 
 1. Probe suite must not regress on ANY axis (each past improvement broke
    an axis on the first attempt: occlusion masking forgave shuffle until
@@ -227,6 +282,36 @@ not training data.
 8. P6 calibration last; P5 detector is the long pole and awaits Jan's
    decision on learned-term admissibility (see §6).
 9. Canary GRPO run: after P0 ONLY — does not wait for any v3 term.
+
+## 7. Canary configuration (explicit, per F4)
+
+Server (after P0 lands, at the pinned commit recorded here at launch):
+    python -m geoflow.reward_server --num-workers 8 --port 18090 \
+        --use-occlusion-masking --use-dynamic-masking --motion-floor-px 1.5
+Client env: GEO_REWARD_FPS=8, GEO_REWARD_SOURCE_FPS=16 (stride 2), retry
+policy per P0 (3 attempts, fail loudly, failed videos dropped from the
+GRPO group — never scored -1).
+Logged per rollout batch: score, mean_R, mean_r_geo, mean_r_dino,
+mean_flow_px, noc coverage, dyn fraction, within-group margin
+distribution (the margin-compression signal is the "reward is spent"
+indicator), plus reward-server error/skip counts.
+Config changes during the run are prohibited; a new config is a new run.
+
+## 8. Rejected / deferred (with reasons)
+
+- Stability-based track clustering — REJECTED: circular (F2).
+- "Camera-invariant by construction" framing for track terms — RETRACTED:
+  estimator noise is motion-correlated (measured, F1).
+- P6 motion-curve calibration in the training reward — DEFERRED to
+  post-canary evidence of residual motion bias (F10).
+- P6 ensemble-disagreement down-weighting in the training reward —
+  DEFERRED; requires pessimistic formulation (F10).
+- PAGE-4D learned dynamics mask as a signal source — REJECTED empirically
+  (public checkpoints emit a near-constant map; see HANDOFF).
+- Backbone upgrades as a v3 lever — REJECTED: six-backbone plateau
+  (HANDOFF); revisit only on training-run evidence.
+- P4 foveation as a primary bet — DEFERRED: conditional on P1–P3a
+  outcomes; selection circularity and calibration cost (F9).
 
 ## 6. Open decisions (Jan)
 
