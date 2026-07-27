@@ -766,6 +766,7 @@ class FastRewardWorker:
                 conf_pair=(torch.minimum(confs_proc[srcs], confs_proc[tgts])
                            if self.use_confidence_gating else None),
                 noc_mask=noc_long,
+                return_maps=export_maps,
             )
             # Neutral DINO term for pairs with no trustworthy patches
             r_dino_long = torch.where(
@@ -839,12 +840,12 @@ class FastRewardWorker:
             maps_out["flow_valid_patches"] = to_np(flow_valid_patches)
             maps_out["conf"] = (to_np(confs_proc) if self.use_confidence_gating else None)
             maps_out["frames"] = to_np(all_frames)
-            if long_out is not None and "maps" not in long_out:
-                pass
             if long_out is not None:
                 maps_out["long_pair_srcs"] = np.asarray(srcs)
                 maps_out["long_r_geo"] = to_np(long_out["r_geo"])
                 maps_out["long_r_dino"] = to_np(r_dino_long)
+                for k, v in long_out.get("maps", {}).items():
+                    maps_out[f"long_{k}"] = to_np(v)
         return {
             "score": float(score),
             "mean_R": float(r_combined_np.mean()),

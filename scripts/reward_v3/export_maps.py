@@ -191,6 +191,22 @@ def main():
             pair_stats["dyn_coverage"] = (float(maps["dyn_mask"][p].mean())
                                           if maps.get("dyn_mask") is not None else 0.0)
             vid_summary["pairs"][f"pair{p:03d}"] = pair_stats
+        # long-pair spatial maps: same stats, keyed by source frame
+        if maps.get("long_cos_dist") is not None:
+            L = maps["long_cos_dist"].shape[0]
+            vid_summary["long_pairs"] = {}
+            for li in range(0, L, 3):
+                src = int(maps["long_pair_srcs"][li])
+                ldir = os.path.join(args.out, name, f"long{src:03d}")
+                os.makedirs(ldir, exist_ok=True)
+                lstats = {}
+                for k in ("cos_dist", "depth_rel_err", "geo_quality"):
+                    arr = maps[f"long_{k}"][li]
+                    valid = maps["long_dino_weights"][li] if k == "cos_dist" else maps["long_geo_weights"][li]
+                    lstats[k] = stats(arr, valid)
+                    cv2.imwrite(os.path.join(ldir, f"{k}.png"),
+                                overlay(maps["frames"][src], colorize(arr, 0, 1.0)))
+                vid_summary["long_pairs"][f"long{src:03d}"] = lstats
         summary[name] = vid_summary
         print(f"{name:20s} score={r['score']:+.4f} worst_pair={worst} exported {len(sel)} pairs", flush=True)
 
