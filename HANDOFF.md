@@ -213,6 +213,24 @@ config for a clean scale comparison. Findings:
   (pick-slower 72% at 240p vs 57% at 480p). Usable in a pinch for
   within-model eval; prefer full-res.
 
+### Final five-round predictor table (2026-07-27) — "is ours best?"
+
+All 254 decisive pairs, all predictors (baselines extended to rounds 3-5):
+raw agreement is SATURATED — met3r 76.8%, old 76.0%, epipolar 73.9%,
+current mean_R 74.0%, current score 72.4%, pick-slower 73.2%; every
+pairwise McNemar n.s. The human eval cannot rank predictors on agreement
+because in-distribution consistency and slowness are entangled (even a
+stopwatch scores 73%).
+Where predictors separate — the 68 anti-motion pairs (Jan picked the
+faster video): current score 47% (~neutral), epipolar 43%, met3r 35%,
+old 32% (met3r/old significantly inverted, z<-2.5). Plus the probe suite
+(corruption gaps, real-footage motion-neutrality) where only ours is
+validated. CONCLUSION: as a passive quality metric everything ties; as a
+TRAINING reward ours is the only candidate that is not a motion meter in
+disguise — the property that decides GRPO collapse (cf. the
+epipolar-trained checkpoint). Raw agreement is the wrong headline metric;
+do not re-litigate from that number alone.
+
 ### 5b. Operational hardening (do before any long training run)
 
 - `reward_server.py /score`: a failed video returns `score=-1.0` — inside a
