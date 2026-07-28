@@ -91,3 +91,34 @@ Next: (a) re-test acc_residual/procrustes with DIRECT RAFT flow (its
 (b) AllTracker (github.com/aharley/alltracker — needs clone; dense
 point tracking SOTA, the most promising untested substrate),
 (c) wall_bend needs a non-strain statistic regardless.
+
+## 6. Direct-flow formulations with production estimators (final coverage matrix)
+
+With DIRECT long-baseline flow (no chaining) + DA3 geometry, every
+deformation family is separated at <= 4 px by at least one
+production-estimator combination:
+
+| family | best combo (dev, min>max across scenes) |
+|---|---|
+| bend | strain/WAFT @1px; procrustes/RAFT @1px |
+| bulge | strain/WAFT @1px |
+| uniform_scale | all combos @1px |
+| moving_bend | strain/RAFT or strain/RoMa @4px |
+| wall_bend | procrustes/RoMa @4px (only working combo) |
+
+Latency per additional long pair (H100): RAFT flow 0.038 s, RoMa 0.33 s,
+strain ~0, Procrustes 2.1 s AS IMPLEMENTED (python window loop) but
+trivially batchable (unfold + batched 3x3 SVD -> est. <0.2 s). A v3 term
+with 3-5 RAFT long pairs + strain + batched Procrustes adds ~0.3-0.5 s to
+the current ~2.4 s/video reward; RoMa (needed only for wall coverage)
+would add ~0.7 s more if included. DA3 is already computed once per video
+by the v2 reward (shared).
+
+AllTracker remains untested (clone pending) — now OPTIONAL for coverage;
+its case would be unifying the per-family combos and possibly 1 px
+everywhere, judged against the same cells at its own latency.
+
+Next (per execution plan): aggregation design for the covered term(s)
+(target = 0.6-1.4% of image), then frozen-config validation ->
+family_holdout (twist) -> locked_holdout, then real-video probes +
+human-label checks before any training-reward change.
