@@ -320,3 +320,45 @@ A family passes hand-crafted localization iff gates 1-2 pass and gate 3
 holds globally. The route ships only if all five families pass; families
 that fail are closed for hand-crafted localization per the review's
 closure rule. Per-severity breakdowns are reported as diagnostics only.
+
+## 14. Q1 region experiment RESULT: FAIL 0/5 — hand-crafted localization CLOSED
+
+Run 2026-07-28 exactly as predeclared in section 13 (no mutations; one
+run). All D1 label sets (anchors 0/20/39) passed all six gates before
+use; no sequences excluded. Feature finiteness 87%.
+
+Gate outcomes:
+- Control FPR: 15/15 control sequences have max region z >= 3.0 (gate
+  requires 0/15). Control per-sequence max z ranges 25-75.
+- AUPRC at tau=1px: bend 0.039 (prev 0.028), bulge 0.046 (0.029),
+  moving_bend 0.076 (0.031), uniform_scale 0.083 (0.033), wall_bend
+  0.038 (0.033) — 1.2-2.5x prevalence everywhere; gate requires 5x.
+- Top-5 target rank: best scene 2/5 severities; no family close to the
+  4/5-scenes gate.
+
+Diagnosis (U1-style, sanctioned; design not re-run):
+- The channels are catastrophically heavy-tailed ON RIGID CONTENT: on
+  control sequences 10-21% of regions sit at z >= 3 per channel
+  (sampson s64: 21% of regions >= 3 sigma, p99 = 48 sigma). Robust
+  control-learned normalization cannot calibrate these channels into a
+  fixed detector; the bulk MAD is tiny and the nuisance tail (texture-
+  poor windows, motion/depth boundaries, small-support F fits) is huge.
+- The worst control regions are overwhelmingly scale-64 windows, at
+  image borders/edges, including on `clean` (static) sequences.
+- Per-channel signal EXISTS but is weak: sampson alone 1.7x prevalence,
+  strain 1.7x, procrustes 1.4x. The fixed unweighted combination does
+  not amplify it (1.2-2.5x).
+- No positives exist at severity 1 under tau=1px (pairwise increment
+  ~0.6px), as the label arithmetic predicts.
+
+VERDICT (per the predeclared closure rule): the hand-crafted family is
+CLOSED for all five families. The result pattern — weak-but-real signal
+in every channel, drowned by nuisance tails that a fixed rule cannot
+suppress — is precisely the regime the Codex Q2 recommendation
+anticipated: a low-capacity learned ranker consuming signal AND nuisance
+channels (depth gradients, cycle error, confidence, border distance),
+leave-one-scene-out. That (U3) is the next step; its features can reuse
+this run's artifacts plus the Q2 nuisance channels.
+
+Horizon-slope diagnostics and the full per-family report are in
+artifacts/reward_v3/region_experiment/gate_report.json.
