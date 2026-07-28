@@ -107,3 +107,68 @@ def inside_outside(arr, weights, target, kind):
         out["ratio"] = float((s_in["mean"] + 1e-9) / denom) if kind in ERROR_MAPS else \
                        float((s_out["mean"] + 1e-9) / (abs(s_in["mean"]) + 1e-9))
     return out
+
+
+# ---------------------------------------------------------------- F8 plumbing
+
+import hashlib
+
+
+def config_hash(config: dict) -> str:
+    return hashlib.sha256(
+        json.dumps(config, sort_keys=True).encode()).hexdigest()[:12]
+
+
+class ResultWriter:
+    """Config-safe, resumable JSONL result writer (review finding F8).
+
+    Refuses to append to a result set produced under a different config;
+    resume key is (config_hash, sequence_id); readers dedup + verify.
+    """
+
+    def __init__(self, out_dir, name, config: dict, shard=0):
+        os.makedirs(out_dir, exist_ok=True)
+        self.h = config_hash(config)
+        cfg_path = os.path.join(out_dir, f"{name}.config.json")
+        if os.path.exists(cfg_path):
+            existing = json.load(open(cfg_path))
+            if existing["config_hash"] != self.h:
+                raise RuntimeError(
+                    f"Config mismatch for {name}: existing "
+                    f"{existing['config_hash']} vs new {self.h}. "
+                    "Use a new name or delete the stale result set.")
+        else:
+            with open(cfg_path, "w") as f:
+                json.dump({"config_hash": self.h, "config": config}, f, indent=2)
+        self.path = os.path.join(out_dir, f"{name}.shard{shard}.jsonl")
+        self.done = set()
+        if os.path.exists(self.path):
+            for line in open(self.path):
+                r = json.loads(line)
+                if r.get("_config_hash") == self.h:
+                    self.done.add(r["sequence_id"])
+        self._f = open(self.path, "a")
+
+    def write(self, row: dict):
+        row["_config_hash"] = self.h
+        self._f.write(json.dumps(row) + "\n")
+        self._f.flush()
+        self.done.add(row["sequence_id"])
+
+    def close(self):
+        self._f.close()
+
+
+def load_results(out_dir, name):
+    """Read all shards of a result set; dedup by sequence_id; verify hash."""
+    cfg = json.load(open(os.path.join(out_dir, f"{name}.config.json")))
+    h = cfg["config_hash"]
+    rows = {}
+    import glob as _glob
+    for p in sorted(_glob.glob(os.path.join(out_dir, f"{name}.shard*.jsonl"))):
+        for line in open(p):
+            r = json.loads(line)
+            if r.get("_config_hash") != h:
+                raise RuntimeError(f"Foreign config row in {p}")
+            rows[r["sequence_id"]] = r
+    return rows, cfg["config"]

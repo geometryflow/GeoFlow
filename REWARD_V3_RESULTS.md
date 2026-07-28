@@ -233,3 +233,21 @@ bind in practice.
 - F6: all previously reported GPU component timings are unsynchronized
   dispatch times; discard until the integrated CUDA-event measurement
   runs.
+
+## 12. D1 dense pairwise GT: derived and validated (2026-07-28)
+
+Per the Codex dense-GT review: topology extracted from retained .blend
+files (object 507v/968tri, wall 425v/768tri; frame-0 vertex agreement
+EXACTLY 0 vs geometry_gt), z-buffered perspective-correct barycentric
+rasterizer (torch), pairwise label = ||project_b(X_actual) -
+project_b(T_ab X_a)|| with exact Kabsch transport. All 140 dev
+late-window pairs (a=N-41, b=N-1) derived under the F8 config-safe
+writer (schema v2). Six-gate validation, worst case over all sequences:
+rigid controls max delta 5.6e-6 px; support IoU 0.9996; eroded coverage
+1.000; endpoint vs chained GT flow median 0.004 px / p95 0.108 px
+(interior; the boundary band disagreement was shown to be CHAINED-FLOW
+REFERENCE error at silhouettes, p95 ~20 px there, excluded per the F4
+observability principle with a documented 3-px erosion); depth exact.
+Pairwise p90 scales linearly at ~0.6x nominal severity across all five
+levels, as the late-40-of-80-frame window predicts. F8 plumbing
+(config-hash writer, resume rejection, dedup) landed with unit tests.

@@ -61,3 +61,22 @@ def test_matched_control_lookup():
     assert control_sequence_id(manifest, {"scene_id": "s2", "family": "bend"}) == "s2__clean"
     assert control_sequence_id(manifest, {"scene_id": "s1", "family": "clean"}) is None
     assert set(CONTROL_OF) == {"bend", "twist", "bulge", "uniform_scale", "moving_bend", "wall_bend"}
+
+
+def test_result_writer_config_safety(tmp_path):
+    from bp_eval_lib import ResultWriter, load_results
+    d = str(tmp_path)
+    w = ResultWriter(d, "run", {"horizon": 40, "model": "raft"})
+    w.write({"sequence_id": "a", "score": 1})
+    w.write({"sequence_id": "b", "score": 2})
+    w.close()
+    # same config resumes, knows done set
+    w2 = ResultWriter(d, "run", {"model": "raft", "horizon": 40})
+    assert w2.done == {"a", "b"}
+    w2.close()
+    # changed config is rejected
+    import pytest
+    with pytest.raises(RuntimeError):
+        ResultWriter(d, "run", {"horizon": 20, "model": "raft"})
+    rows, cfg = load_results(d, "run")
+    assert set(rows) == {"a", "b"} and cfg["horizon"] == 40
