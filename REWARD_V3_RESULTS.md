@@ -207,3 +207,29 @@ decision boundary, which is exactly what supervision is for. Alternative
 cheaper check first: real-video probes with the consensus-strain maps —
 real artifacts are larger than 1.4% of frame, so the maskless gap may not
 bind in practice.
+
+## 11. Corrections after Codex localization review (2026-07-28)
+
+- F3: the horizon-growth negative (section 9, consensus/growth fingerprint)
+  is WITHDRAWN — the 40-frame and 8-frame maps were anchored at different
+  source frames and subtracted without registration. An aligned
+  same-anchor multi-horizon test is queued; until then temporal
+  persistence is UNTESTED, not negative.
+- F4: batched Procrustes had a NaN-propagation bug (partially valid
+  windows lost their trimming threshold; 75% validity -> zero finite
+  windows) plus window-center misregistration. FIXED (validity-aware
+  masked quantile + procrustes_centers; regression tests added). Targeted
+  rerun: the corrected maskless Procrustes tails still separate 0/5
+  families at 4 and 16 px — that negative stands on valid evidence.
+- F1/F5 rewording: masked results establish CONDITIONAL DETECTABILITY at
+  known support under per-family oracle channel selection. Joint maskless
+  identifiability with ONE fixed configuration is unproven; "localization"
+  is the leading hypothesis for the gap, not the established cause.
+  Coverage claims must henceforth cite matrix 2 (single fixed config)
+  only; matrix 1 (per-family oracle) is an upper bound.
+- F2: the benchmark deformation_masks are object-support labels, not
+  dense deformation fields; no learned model may be trained against them
+  under a dense-label description.
+- F6: all previously reported GPU component timings are unsynchronized
+  dispatch times; discard until the integrated CUDA-event measurement
+  runs.

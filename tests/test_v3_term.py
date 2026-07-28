@@ -60,3 +60,28 @@ def test_tail_aggregate_blend_and_fallback():
     small[:8, :8] = True
     _, d2 = tail_aggregate(err, small, q=0.05, alpha=0.2, min_patches=200)
     assert d2["tail"] == d2["mean"]
+
+
+def test_batched_procrustes_partial_validity():
+    """F4 regression: partially valid windows must still produce finite
+    residuals matching the loop semantics (validity-aware trimming)."""
+    g = torch.Generator().manual_seed(0)
+    ys, xs = torch.meshgrid(torch.arange(80.), torch.arange(80.), indexing="ij")
+    depth = 2.0 + 0.1 * torch.rand(80, 80, generator=g)
+    p0 = torch.stack([xs * 0.01, ys * 0.01, depth], -1)
+    pk = p0 + torch.tensor([0.3, -0.2, 0.5])
+    valid = torch.rand(80, 80, generator=g) < 0.75
+    res = batched_procrustes(p0, pk, valid, step=4)
+    finite = (~torch.isnan(res)).float().mean()
+    assert finite > 0.8                      # was 0/64 before the fix
+    assert torch.nanquantile(res.flatten(), 0.5) < 1e-4  # rigid => ~0
+
+
+def test_procrustes_centers_registration():
+    from v3_term import procrustes_centers
+    ys, xs = procrustes_centers(480, 832)
+    assert ys[0] > 0 and xs[0] > 0
+    assert ys[-1] < 480 and xs[-1] < 832
+    assert len(ys) * len(xs) == batched_procrustes(
+        torch.zeros(480, 832, 3), torch.zeros(480, 832, 3),
+        torch.ones(480, 832, dtype=torch.bool)).numel()

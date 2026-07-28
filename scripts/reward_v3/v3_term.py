@@ -73,15 +73,21 @@ def batched_procrustes(p0, pk, valid, step=8, win=5, stride=2, trim=0.7):
         resid = torch.linalg.norm((A - ca) @ R.transpose(1, 2) - (B - cb), dim=2)
         return resid
 
+    def masked_quantile(r, w, q):
+        """Per-row quantile over entries with w>0 (validity-aware)."""
+        big = torch.tensor(float("inf"), device=device)
+        rm = torch.where(w > 0, r, big)
+        srt, _ = torch.sort(rm, dim=1)
+        n = (w > 0).sum(1)
+        idx = torch.clamp((q * (n.float() - 1)).round().long(), min=0)
+        return srt.gather(1, idx[:, None])
+
     r1 = fit(A, B, Wv)
-    r1m = torch.where(Wv > 0, r1, torch.tensor(float("inf"), device=device))
-    thr = torch.quantile(torch.where(Wv > 0, r1, torch.nan), trim, dim=1,
-                         keepdim=True)
-    W2 = Wv * (r1m <= thr).float()
+    thr = masked_quantile(r1, Wv, trim)
+    W2 = Wv * (r1 <= thr).float()
     ok_w &= W2.sum(1) >= 6
     r2 = fit(A, B, W2)
-    r2 = torch.where(W2 > 0, r2, torch.nan)
-    med = torch.nanquantile(r2, 0.5, dim=1)
+    med = masked_quantile(r2, W2, 0.5)[:, 0]
     med = torch.where(ok_w, med, torch.tensor(float("nan"), device=device))
     gh2 = (gh - win) // stride + 1
     gw2 = (gw - win) // stride + 1
@@ -116,3 +122,13 @@ def tail_aggregate(err_map, valid, q=0.05, alpha=0.1, patch=4,
     agg = (1 - alpha) * mean + alpha * tail
     return float(agg), {"mean": float(mean), "tail": float(tail),
                         "n_patches": int(vals.numel())}
+
+
+def procrustes_centers(H, W, step=8, win=5, stride=2):
+    """Pixel coordinates of batched_procrustes window centers (y, x arrays)."""
+    gh, gw = H // step, W // step
+    gh2 = (gh - win) // stride + 1
+    gw2 = (gw - win) // stride + 1
+    ys = (torch.arange(gh2) * stride + win // 2) * step + step // 2
+    xs = (torch.arange(gw2) * stride + win // 2) * step + step // 2
+    return ys, xs
