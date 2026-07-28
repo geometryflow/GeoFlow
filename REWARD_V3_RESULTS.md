@@ -151,3 +151,31 @@ largely motion meters.
 
 Coverage: all families <= 4 px, three at 1 px; total overhead ~0.5 s
 (without RoMa) on the current 2.4 s/video reward.
+
+## 9. Video-level aggregation: NEGATIVE RESULT (recorded per plan discipline)
+
+Under production conditions (no GT masks, full-frame blended-tail
+aggregation over the plan's q/alpha grid), NO configuration separates any
+family at 4 px; only uniform_scale survives at 16 px. Tested: raw strain
+(WAFT, RAFT), Procrustes, cross-model consensus (min of WAFT/RAFT strain),
+and horizon-growth (strain@40 - strain@8) fingerprints. The masked-map
+separations (sections 5-6) do NOT transfer to maskless video-level
+statistics: frame-wide strain/residual tails are dominated by scene
+structure (depth edges, occlusion boundaries) that exceeds the target's
+signal, and the 0.6-1.4% target support cannot win a global tail against
+them. Grid NOT expanded further (execution-plan rule).
+
+Status of the aggregation problem: OPEN. The precise characterization:
+the signal exists in the maps (masked stats), production estimators are
+sufficient (sections 5-6), but LOCALIZATION without masks is unsolved.
+
+Next design candidate (not yet implemented): region-proposal routing —
+propose candidate regions from coherent flow-vs-rigid residual blobs (the
+existing dyn-mask machinery), then verify rigidity per region with
+strain/Procrustes and score per-region rather than per-frame. This is the
+object-centric routing from the Codex review (F6), now motivated by
+measurement. Caveat for realism: the benchmark's 0.6-1.4% target support
+is a localization stress case; real warping artifacts often affect much
+larger regions (e.g., the simmering-kitchen appliances), so the
+aggregation gap may be smaller on real videos — the real-video probes
+should be run with the consensus-strain maps before concluding.
