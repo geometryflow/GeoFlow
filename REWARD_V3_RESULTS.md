@@ -122,3 +122,32 @@ Next (per execution plan): aggregation design for the covered term(s)
 (target = 0.6-1.4% of image), then frozen-config validation ->
 family_holdout (twist) -> locked_holdout, then real-video probes +
 human-label checks before any training-reward change.
+
+## 7. AllTracker + baseline rewards on the benchmark (final substrate verdict)
+
+AllTracker (dense tracking SOTA): EPE@40 = 8.97 px (RAFT 2.22, WAFT 18.0)
+at 0.98 s/window — 26x slower than RAFT. Strain separation: solid on
+object families (bend/moving @4px, bulge/scale @1px) but fails wall, and
+adds NO cell beyond the RAFT+RoMa combination at far higher cost.
+DECISION: not adopted; the tracker-substrate question (old Phase-4 gate,
+incl. D4RT) is closed — best-in-class dense tracking does not beat direct
+two-frame flow for this term.
+
+Baseline rewards on the benchmark (video-level, deformation minus matched
+control): epipolar is noise (gaps -0.38..+1.34 with random sign; scores
+deforming-moving ABOVE rigid-moving) and MEt3R is flat zero (|gap| <=
+0.0003 at every severity incl. 16 px). Both are fully blind to
+deformation — consistent with the human-eval finding that they are
+largely motion meters.
+
+## 8. Final v3 substrate + latency summary
+
+| ingredient | role | cost/video (3-5 long pairs) |
+|---|---|---|
+| RAFT-Large direct @40 | moving_bend + procrustes substrate | ~0.15 s |
+| WAFT direct @40 | bend/bulge/scale strain (smooth-error property) | ~0.3 s (already loaded) |
+| RoMa direct @40 | wall_bend via procrustes (OPTIONAL) | ~0.7 s |
+| batched Procrustes + strain | statistics | ~0.2 s (after batching) |
+
+Coverage: all families <= 4 px, three at 1 px; total overhead ~0.5 s
+(without RoMa) on the current 2.4 s/video reward.

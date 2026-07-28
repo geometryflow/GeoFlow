@@ -99,6 +99,32 @@ class RomaFlow:
         return fl
 
 
+class AllTrackerFlow:
+    name = "alltracker"
+
+    def __init__(self):
+        import sys as _sys
+        _sys.path.insert(0, "/home/janackermann/Code/alltracker")
+        from nets.alltracker import Net
+        self.m = Net(seqlen=16)
+        sd = torch.hub.load_state_dict_from_url(
+            "https://huggingface.co/aharley/alltracker/resolve/main/alltracker.pth",
+            map_location="cpu")
+        self.m.load_state_dict(sd["model"], strict=True)
+        self.m.to(DEV).eval()
+        for p_ in self.m.parameters():
+            p_.requires_grad_(False)
+
+    def flow_window(self, frames_list):
+        """Dense flow anchor->last frame of the window (frames in [0,1])."""
+        imgs = torch.stack(frames_list)[None] * 255.0   # (1,T,3,H,W)
+        with torch.no_grad():
+            full_flows, full_visconfs, _, _ = self.m.forward_sliding(
+                imgs, iters=4, sw=None, is_training=False)
+        self.last_visconf = full_visconfs[0, -1].to(DEV)
+        return full_flows[0, -1].to(DEV)                         # (2,H,W)
+
+
 def main():
     shard = int(os.environ.get("SHARD", 0))
     nshard = int(os.environ.get("NSHARD", 1))
@@ -112,7 +138,7 @@ def main():
     out_path = os.path.join(OUT, f"{model_name}_shard{shard}.jsonl")
     done = {json.loads(l)["sequence_id"] for l in open(out_path)} if os.path.exists(out_path) else set()
 
-    model = {"waft": WaftFlow, "raft_tv": RaftTV, "roma": RomaFlow}[model_name]()
+    model = {"waft": WaftFlow, "raft_tv": RaftTV, "roma": RomaFlow, "alltracker": AllTrackerFlow}[model_name]()
 
     fout = open(out_path, "a")
     for m in jobs:
@@ -137,7 +163,10 @@ def main():
         for k in HORIZONS:
             t0 = N - 1 - k
             t1 = time.time()
-            fl = model.flow(frames[t0], frames[t0 + k])          # (2, H, W)
+            if hasattr(model, "flow_window"):
+                fl = model.flow_window([frames[t] for t in range(t0, t0 + k + 1)])
+            else:
+                fl = model.flow(frames[t0], frames[t0 + k])      # (2, H, W)
             dt = time.time() - t1
             grid = torch.stack(torch.meshgrid(
                 torch.arange(H, device=DEV, dtype=torch.float32),
