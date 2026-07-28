@@ -1,0 +1,63 @@
+# Reward v3 Results: GT-Formulation Study + Degradation Ladder
+
+Date: 2026-07-28. Dev split only; locked holdout untouched. All scripts under
+`scripts/reward_v3/`, results under `artifacts/reward_v3/`.
+
+## 1. Executive summary
+
+1. The current reward is fully blind to the benchmark (scalar gaps ±0.005 at
+   all severities/strides; blind even under all-GT inputs). Bottleneck is the
+   FORMULATION: adjacent pairs see severity/80 ≈ 0.2 px increments; full flow
+   explains deformation away in the appearance term; depth is insensitive to
+   lateral deformation. (report.md, oracle ablations.)
+2. On GT inputs, long-horizon formulations solve the benchmark:
+   - local 3D Procrustes residual @40 frames (robust: nearest-depth lifting,
+     discontinuity rejection, trimmed Kabsch, median residual) separates
+     bend/bulge/uniform_scale/wall_bend at 1 px (min>max across scenes;
+     control baseline 2 mm vs 3.2-4.9 mm at 1 px).
+   - accumulated rigid residual @40: 8-15x separation, linear in severity,
+     but rides on rigid object motion (not motion-neutral raw).
+   - isometry via short+medium chords FAILS on GT (bending is locally
+     isometric) — the originally planned Phase-4 statistic is disqualified.
+3. Degradation ladder: CHAINED WAFT flow destroys all sub-16 px signal
+   (error accumulation); DA3 geometry costs comparatively little.
+   Long-range correspondence quality is the production gap.
+4. DIRECT long-baseline WAFT (one shot t -> t+40) rescues a large subclass:
+   `strain_direct@40` (gradient non-rigidity of the direct flow field;
+   needs NO depth/pose) separates bend and uniform_scale at 1 px with
+   production estimators. moving_bend and wall_bend are not yet separated.
+
+## 2. Candidate status
+
+| Candidate | GT inputs | Production (today) | Notes |
+|---|---|---|---|
+| procrustes@40 (robust) | 1 px all static+wall | fails (chained flow) | needs tracker-grade long-range correspondence |
+| acc_residual@40 | 1 px static (8-15x) | 16 px only | not motion-neutral raw |
+| strain@8 chained | 4 px all families | fails | chained-noise floor |
+| strain_direct@40 | n/a | **1 px bend/scale** | flow-only; misses moving+wall |
+| isometry (chords) | FAILS (bend) | — | disqualified (F3 confirmed) |
+| normal_change | weak | — | disqualified |
+
+## 3. What remains open
+
+- moving_bend: needs motion-aware windows (Procrustes with segmentation) or
+  a tracker; perspective strain of legitimate motion sets the noise floor.
+- wall_bend: large-scale smooth deformation has low strain gradients; direct
+  strain misses it; GT Procrustes catches it -> tracker-dependent.
+- The D4RT substrate gate is now precisely specified: its tracks must beat
+  direct-WAFT@40 on the same benchmark cells (esp. moving_bend, wall_bend)
+  to justify inclusion; the benchmark is the ruler.
+- Option-2 (estimator-prior anomaly) channel: quantified implicitly as
+  estimated-minus-GT response; not yet analyzed as a standalone term.
+- Any new term still needs: aggregation design (target occupies 0.6-1.4% of
+  image), validation/family holdout, and the real-video probes + human-label
+  checks per HANDOFF.md before touching the training reward.
+
+## 4. Reproduction
+
+- Step 2 baseline: scripts/reward_v3/score_blenderproc.py (8 shards, ~9 min)
+- Oracles: scripts/reward_v3/oracle_ablation.py (~2 min)
+- GT formulations: scripts/reward_v3/gt_formulation_study.py (~3 min)
+- Ladder + direct rung: scripts/reward_v3/degradation_ladder.py (~10 min)
+Conventions (verified exact): camera_poses = cam2world, OpenGL axes;
+forward_flow standard; depth invalid where > 1e6.

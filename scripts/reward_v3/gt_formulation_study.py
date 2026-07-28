@@ -108,8 +108,21 @@ def rigid_predict(depth0, K, pose0, posek):
 
 
 def lift_3d(pos, depth_t, K, pose_t):
-    """3D world points of tracked positions (torch, (H,W,2)->(H,W,3))."""
-    d = sample(depth_t.unsqueeze(-1), pos)[..., 0]
+    """3D world points of tracked positions (torch, (H,W,2)->(H,W,3)).
+
+    Depth is sampled NEAREST (bilinear bleeds across object boundaries and
+    creates phantom 3D outliers); returns an extra edge-validity mask that
+    rejects points on strong depth discontinuities."""
+    g = pos.clone()
+    g[..., 0] = 2 * g[..., 0] / (W - 1) - 1
+    g[..., 1] = 2 * g[..., 1] / (H - 1) - 1
+    d = TF.grid_sample(depth_t[None, None], g[None], mode="nearest",
+                       align_corners=True)[0, 0]
+    gy, gx = torch.gradient(depth_t)
+    gmag = torch.sqrt(gy ** 2 + gx ** 2)
+    edge = TF.grid_sample(gmag[None, None], g[None], mode="nearest",
+                          align_corners=True)[0, 0]
+    lift_3d.edge_ok = edge < 0.05  # <5cm/px depth gradient
     x = (pos[..., 0] - K[0, 2]) / K[0, 0] * d
     y = (pos[..., 1] - K[1, 2]) / K[1, 1] * d
     pts_c = torch.stack([x, y, d], -1)
@@ -212,11 +225,13 @@ def main():
         gh, gw = pos.shape[:2]
         valid = torch.ones(gh, gw, dtype=torch.bool, device=DEV)
         pts_seq = []
+        edge_ok = torch.ones(gh, gw, dtype=torch.bool, device=DEV)
         p = pos.clone()
         for t in range(N):
             pts, d = lift_3d(p, depth_t[t], K, poses[t])
             pts_seq.append(pts)
             valid &= d > 0
+            edge_ok &= lift_3d.edge_ok
             if t < N - 1:
                 f = sample(fflow_t[t], p)
                 newp = p + f
@@ -228,6 +243,7 @@ def main():
         pts_seq = torch.stack(pts_seq)         # (N, gh, gw, 3)
         sup_g = support0[::step, ::step].to(DEV)
         vflat = valid.reshape(-1)
+        eflat = edge_ok.reshape(-1)
         pts = pts_seq.reshape(N, -1, 3)
         supf = sup_g.reshape(-1)
         # fixed frame-0 edges: 4-neighbor short + random medium chords (2-5 cells)
@@ -269,19 +285,25 @@ def main():
         for wy in range(0, gh - win + 1, 2):
             for wx in range(0, gw - win + 1, 2):
                 sel = idx[wy:wy+win, wx:wx+win].reshape(-1)
-                ok_ = vflat[sel]
-                if ok_.sum() < 6:
+                ok_ = vflat[sel] & eflat[sel]
+                if ok_.sum() < 8:
                     continue
                 a = p0[sel][ok_]; b = pk[sel][ok_]
-                ac, bc = a - a.mean(0), b - b.mean(0)
-                Hm = ac.T @ bc
-                U, S, Vt = torch.linalg.svd(Hm)
-                d = torch.sign(torch.det(Vt.T @ U.T))
-                Dm = torch.diag(torch.tensor([1.0, 1.0, float(d)], device=DEV))
-                Rm = Vt.T @ Dm @ U.T
-                resid = torch.linalg.norm((Rm @ ac.T).T - bc, dim=1).mean()
-                # normalize by window depth -> approx px at unit focal; use raw meters
-                res_map[wy + win//2, wx + win//2] = resid
+
+                def kabsch_resid(a, b):
+                    ac, bc = a - a.mean(0), b - b.mean(0)
+                    U, S, Vt = torch.linalg.svd(ac.T @ bc)
+                    d = torch.sign(torch.det(Vt.T @ U.T))
+                    Dm = torch.diag(torch.tensor([1.0, 1.0, float(d)], device=DEV))
+                    Rm = Vt.T @ Dm @ U.T
+                    return torch.linalg.norm((Rm @ ac.T).T - bc, dim=1)
+
+                r1 = kabsch_resid(a, b)
+                keep = r1 <= torch.quantile(r1, 0.7)   # trim worst 30%, refit
+                if keep.sum() < 6:
+                    continue
+                r2 = kabsch_resid(a[keep], b[keep])
+                res_map[wy + win//2, wx + win//2] = r2.median()
         valid_r = ~torch.isnan(res_map)
         supw = sup_g & valid_r
         outw = (~sup_g) & valid_r
