@@ -4,3 +4,6 @@ checkpoints/
 generations/
 *.egg-info/
 artifacts/
+tools/kubric/output/
+tools/blenderproc/output/
+tools/blenderproc/cache/
