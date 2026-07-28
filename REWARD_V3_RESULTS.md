@@ -61,3 +61,33 @@ Date: 2026-07-28. Dev split only; locked holdout untouched. All scripts under
 - Ladder + direct rung: scripts/reward_v3/degradation_ladder.py (~10 min)
 Conventions (verified exact): camera_poses = cam2world, OpenGL axes;
 forward_flow standard; depth invalid where > 1e6.
+
+## 5. Flow-model bakeoff (2026-07-28, addendum)
+
+Long-baseline EPE vs exact GT correspondence (controls, median px):
+
+| model | k=8 | k=20 | k=40 | sec/pair@40 |
+|---|---:|---:|---:|---:|
+| WAFT (incumbent) | 1.57 | 10.44 | 18.01 | 0.09 |
+| RAFT-Large (tv)  | 0.79 |  1.50 |  2.22 | 0.03 |
+| RoMa (v1, pip)   | 1.84 |  3.72 |  5.70 | 0.30 |
+
+WAFT — the two-frame benchmark leader — collapses at 40-frame baselines
+(18 px median); RAFT-Large is 8x more accurate there and 3x faster. The
+adjacent-pair RAFT-vs-WAFT ablation (HANDOFF: WAFT won on motion slope)
+and this long-baseline result are DIFFERENT regimes with different
+winners: keep WAFT for v2 adjacent terms, use RAFT/RoMa for long-horizon
+v3 terms.
+
+strain_direct@40 separation is however governed by error STRUCTURE, not
+EPE: WAFT's large errors are smooth (strain filters them; bend/bulge/
+scale still separate at 1 px), RAFT's low-EPE flow loses bend (its
+smoothness prior absorbs smooth curvature displacement) but is the first
+to separate moving_bend at 4 px; RoMa separates bend/bulge/scale AND
+moving_bend at 4 px. wall_bend fails for all models under strain.
+
+Next: (a) re-test acc_residual/procrustes with DIRECT RAFT flow (its
+2.2 px @40 makes the geometry-referenced statistics viable again),
+(b) AllTracker (github.com/aharley/alltracker — needs clone; dense
+point tracking SOTA, the most promising untested substrate),
+(c) wall_bend needs a non-strain statistic regardless.
