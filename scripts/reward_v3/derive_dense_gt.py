@@ -223,9 +223,12 @@ def gates(out, diag, seq_dir, gt, a, b, is_control):
 def main():
     shard = int(os.environ.get("SHARD", 0))
     nshard = int(os.environ.get("NSHARD", 1))
+    anchor_a = os.environ.get("ANCHOR_A")  # explicit source frame; default late
     manifest = load_manifest(DATASET, split="development")
     jobs = sorted(manifest, key=lambda m: m["sequence_id"])[shard::nshard]
-    writer = ResultWriter(OUT, "pairs_h40", CONFIG, shard=shard)
+    name = "pairs_h40" if anchor_a is None else f"pairs_h40_a{anchor_a}"
+    cfg = dict(CONFIG, anchor="late" if anchor_a is None else f"a{anchor_a}")
+    writer = ResultWriter(OUT, name, cfg, shard=shard)
     topo = {507: np.load(os.path.join(OUT, "topology", "object_507.npz"))["triangles"],
             425: np.load(os.path.join(OUT, "topology", "wall_425.npz"))["triangles"]}
 
@@ -238,10 +241,15 @@ def main():
         tris = topo[gt["world_vertices"].shape[1]]
         meta = json.load(open(os.path.join(seq_dir, "metadata.json")))
         N = m["frames"]
-        a, b = N - 1 - 40, N - 1
+        if anchor_a is None:
+            a, b = N - 1 - 40, N - 1
+        else:
+            a = int(anchor_a)
+            b = a + 40
+            assert b <= N - 1
         out, diag = derive_pair(seq_dir, gt, tris, a, b, meta["target_instance_id"])
         g = gates(out, diag, seq_dir, gt, a, b, not m["is_deformation"])
-        pair_dir = os.path.join(OUT, "pairs_h40", m["sequence_id"])
+        pair_dir = os.path.join(OUT, name, m["sequence_id"])
         os.makedirs(pair_dir, exist_ok=True)
         np.savez_compressed(os.path.join(pair_dir, f"a{a}_b{b}.npz"),
                             **{k: v for k, v in out.items() if k != "raster_depth"})
