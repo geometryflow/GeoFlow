@@ -107,6 +107,18 @@ Never judge a reward change by reasoning alone; both harnesses are cheap:
 
 ## 5. Remaining work, in priority order
 
+**2026-07-28 (late) status update.** D1 dense pairwise GT derived and
+six-gate-validated at anchors 0/20/39 (schema v2; documented 3px
+boundary-band exclusion on the endpoint gate). The predeclared Q1
+label-independent region experiment (REWARD_V3_RESULTS.md sections
+13-14) ran once and FAILED 0/5 families (control FPR 15/15 at z>=3;
+AUPRC 1.2-2.5x prevalence vs the 5x gate). Hand-crafted localization is
+CLOSED per the predeclared rule. Next: U3 scene-grouped low-capacity
+ranker (Q2 signal+nuisance channels) on the D1 labels, reusing
+artifacts/reward_v3/region_experiment features; F7 blinded real-video
+labeling session remains the open Jan-item.
+
+
 ### 5a. Pairwise-accuracy eval against Jan's ratings — ROUND 1 DONE (2026-07-14)
 
 Jan rated all 165 pairs (`eval_data/ratings.jsonl`): 106 ties, 57 decisive,
