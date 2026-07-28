@@ -251,3 +251,72 @@ observability principle with a documented 3-px erosion); depth exact.
 Pairwise p90 scales linearly at ~0.6x nominal severity across all five
 levels, as the late-40-of-80-frame window predicts. F8 plumbing
 (config-hash writer, resume rejection, dedup) landed with unit tests.
+
+## 13. PREDECLARED: label-independent region experiment (Q1, the last hand-crafted shot)
+
+Design frozen 2026-07-28 BEFORE any feature computation. Per the Codex
+localization review (Q1 adopted): run exactly one fixed design against the
+F1 gates; no threshold sweep; if it misses, hand-crafted localization
+closes. U1 may diagnose the outcome but may not mutate this design.
+
+### Inputs (strictly GT-free)
+RAFT-Large (torchvision C_T_SKHT_K_V2, full res 832x480) forward and
+backward flow for pairs (a, a+k), anchors a in {0, 20, 39}, horizons
+k in {8, 20, 40}. DA3-Large depth/intrinsics/extrinsics (upper_bound_resize
+504, as v3_eval). No GT masks, geometry, or flow anywhere in feature
+computation (labels join only in the analysis script).
+
+### Regions (label-independent, threshold-free)
+Overlapping square windows, scales {64, 128, 256} px, stride = scale/2,
+plus a flush-to-border final row/column per axis: 350 + 84 + 18 = 452
+windows per anchor, proposed identically for every sequence. No
+anomaly-derived proposals.
+
+### Channels per (region, anchor, horizon)
+Validity: fwd-bwd cycle error < 1.5 px (bilinear warp) AND endpoint inside
+image with 4 px margin. Bidirectional agreement is VALIDITY ONLY, never a
+score.
+1. sampson: valid pixels on a stride-4 grid, checkerboard split by
+   parity of (floor(x/8)+floor(y/8)); fit F on the fit half
+   (cv2.findFundamentalMat FM_RANSAC, reproj 1.0, conf 0.999, cap 600 pts
+   by seeded subsample); score = MEDIAN Sampson distance on the HELD-OUT
+   half. NaN if either half < 30 points or fit fails.
+2. strain_p90: p90 of v3_term.strain_map(RAFT flow, smooth=5) over valid
+   region pixels; NaN if < 200 valid px.
+3. proc_p90: full-frame batched_procrustes (step=8, win=5, stride=2; RAFT
+   correspondence + DA3 lift, as v3_eval); per region the p90 of finite
+   window residuals whose centers fall inside; NaN if < 4 windows.
+Diagnostics recorded but EXCLUDED from the score: per-channel horizon
+slope (least squares over k in {8,20,40}) — this also discharges the
+queued F3 aligned same-anchor multi-horizon experiment.
+
+### Normalization and score (fixed; controls only)
+Per (channel, horizon, scale): median and MAD over ALL regions of the 15
+dev control sequences (clean, rigid_translate, wall_clean; all anchors
+pooled). z = (x - med) / (1.4826*MAD + 1e-6). Region score = mean of
+finite z over the 9 (channel, horizon) entries at its anchor; region
+invalid if < 5 finite entries. Sequence score = max over valid regions.
+No per-family or per-severity constants anywhere.
+
+### Labels (evaluation only; D1 dense GT)
+Region at anchor a labeled by D1 pair (a, a+40) (pairwise non-rigid change
+after rigid transport): POSITIVE at threshold tau if >= 100 px inside the
+window have delta_magnitude >= tau. Primary tau = 1.0 px; 0.5 and 2.0
+reported. Anchors 0 and 20 derived with the identical gated pipeline
+(schema v2) before use; sequences failing D1 gates are excluded and
+reported.
+
+### Gates (F1; predeclared)
+Per deformation family (bend, bulge, uniform_scale, moving_bend,
+wall_bend), pooling all anchors, scales, severities, and dev scenes, with
+matched-control regions as negatives:
+1. AUPRC at tau=1 px >= 5x prevalence.
+2. Top-5 target rank: per sequence, hit = any of the top-5 scored regions
+   is label-positive; a scene passes with >= 3/5 severities hit; the
+   family passes with >= 4/5 dev scenes.
+3. Control FPR: dev control sequences with max-region score z >= 3.0;
+   gate 0/15 (<= 5%).
+A family passes hand-crafted localization iff gates 1-2 pass and gate 3
+holds globally. The route ships only if all five families pass; families
+that fail are closed for hand-crafted localization per the review's
+closure rule. Per-severity breakdowns are reported as diagnostics only.
