@@ -179,3 +179,31 @@ is a localization stress case; real warping artifacts often affect much
 larger regions (e.g., the simmering-kitchen appliances), so the
 aggregation gap may be smaller on real videos — the real-video probes
 should be run with the consensus-strain maps before concluding.
+
+## 10. Propose-verify (maskless region routing): also NEGATIVE — and the conclusion
+
+Two variants tested on dev (residual-blob proposal at k=40 + region
+verification by consensus strain; then interior-only verification with
+boundary erosion): proposals fire on 100% of sequences INCLUDING all
+controls (DA3 rigid-prediction error at k=40 produces blobs everywhere),
+and the top-region selector ranks error clutter above the true target —
+video scores are non-monotonic in severity. Root cause: region SELECTION
+requires the same discrimination we are trying to compute; with production
+DA3 clutter, hand-crafted selectors do not localize <=1.4%-area targets.
+
+CONCLUSION OF THE HAND-CRAFTED MASKLESS FAMILY (three designs: blended
+tails, consensus/growth fingerprints, propose-verify x2): none passes the
+4 px gate on this benchmark. Per the execution plan, this is recorded as
+a valid negative outcome; the sweep is not expanded further.
+
+What the totality of evidence now indicates as the next step: a LEARNED
+localization head — small segmentation model on top of the physics maps
+(consensus strain, rigid residual, Procrustes residual — the masked
+analyses prove these features carry the signal at 1-4 px), trained on this
+benchmark's dense deformation masks (dev split), with the F8 shortcut
+controls, validated on family_holdout (twist) and locked_holdout. The
+hand-crafted phase got the FEATURES right; what is missing is the spatial
+decision boundary, which is exactly what supervision is for. Alternative
+cheaper check first: real-video probes with the consensus-strain maps —
+real artifacts are larger than 1.4% of frame, so the maskless gap may not
+bind in practice.

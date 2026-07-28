@@ -132,16 +132,62 @@ def main():
                "scene_id": m["scene_id"], "is_deformation": bool(m["is_deformation"]),
                "severity_px": m.get("achieved_projected_p90_px"),
                "split": split, "aggs": {}, "timing": timing,
+               "propose_verify": None,
                "elapsed": time.time() - t_start}
         for name, mp in maps.items():
             for q, a in GRID:
                 agg, diag = tail_aggregate(mp, ones, q=q, alpha=a)
                 row["aggs"][f"{name}|q{int(q*100)}a{a}"] = agg
+        # ---- propose-then-verify (maskless region routing)
+        # propose: coherent blobs of long-horizon rigid residual
+        rigid_pred, dvalid = G.rigid_predict(dep[t0], Ks[t0], c2w[t0], c2w[t0 + K_HORIZON])
+        resid = torch.linalg.norm(pos_raft - torch.from_numpy(rigid_pred).to(DEV), dim=-1)
+        rv = torch.from_numpy(dvalid).to(DEV)
+        med = resid[rv].median()
+        cand = (resid > torch.clamp(2.0 * med, min=1.5)) & rv
+        # coherence: box-density like the dyn mask
+        dens = TF.avg_pool2d(cand.float()[None, None], 15, 1, 7)[0, 0]
+        cand = cand & (dens > 0.5)
+        import scipy.ndimage as ndi
+        labels, nlab = ndi.label(cand.cpu().numpy())
+        regions = []
+        cons_np = consensus40.cpu().numpy()
+        proc_up = TF.interpolate(torch.nan_to_num(proc, nan=0.0)[None, None],
+                                 size=(H, W), mode="nearest")[0, 0].cpu().numpy()
+        import numpy as _np
+        for lab in range(1, nlab + 1):
+            mask_r = labels == lab
+            area = int(mask_r.sum())
+            if area < 400:
+                continue
+            # verify on the INTERIOR only: the boundary ring has huge strain
+            # for rigid and deforming motion alike (motion discontinuity)
+            interior = ndi.binary_erosion(mask_r, iterations=7)
+            if interior.sum() < 150:
+                continue
+            regions.append({
+                "area": area,
+                "interior_area": int(interior.sum()),
+                "resid_mean": float(resid.cpu().numpy()[mask_r].mean()),
+                "strain_mean": float(cons_np[interior].mean()),
+                "proc_mean": float(proc_up[interior][proc_up[interior] > 0].mean())
+                             if (proc_up[interior] > 0).any() else None,
+            })
+        regions.sort(key=lambda r: -r["strain_mean"])
+        row_regions = {
+            "n_regions": len(regions),
+            "proposal_frac": float(cand.float().mean()),
+            "top_strain": regions[0]["strain_mean"] if regions else None,
+            "top_proc": regions[0]["proc_mean"] if regions else None,
+            "regions": regions[:5],
+        }
+
         pv = ~torch.isnan(proc)
         proc0 = torch.where(pv, proc, torch.zeros_like(proc))
         for q, a in GRID:
             agg, diag = tail_aggregate(proc0, pv, q=q, alpha=a, patch=2, min_patches=10)
             row["aggs"][f"proc_raft|q{int(q*100)}a{a}"] = agg
+        row["propose_verify"] = row_regions
         fout.write(json.dumps(row) + "\n")
         fout.flush()
         print(f"[{split} s{shard}] {m['sequence_id']} ({row['elapsed']:.0f}s)", flush=True)
