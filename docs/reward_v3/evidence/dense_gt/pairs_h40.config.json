@@ -1,0 +1,12 @@
+{
+  "config_hash": "4e3880e58519",
+  "config": {
+    "schema_version": 2,
+    "endpoint_gate_erosion_px": 3,
+    "horizon": 40,
+    "anchor": "late",
+    "semantics": "pairwise_nonrigid_change_after_object_rigid_transport",
+    "camera_convention": "c2w_openGL_to_openCV_flip",
+    "pixel_center": "integer_pixel_coords_verified_epe0"
+  }
+}

@@ -1,6 +1,8 @@
 # GeoFlow reward: current method state
 
-Last updated: 2026-07-30. Detailed evidence lives in `docs/reward_v3/`
+Last updated: 2026-07-30. FROZEN SNAPSHOT: git tag `formulation-v3.0`
++ exact recipe in `docs/reward_v3/FORMULATION_V3_FROZEN.md`
++ receipts in `docs/reward_v3/evidence/`. Detailed evidence lives in `docs/reward_v3/`
 (the whole campaign: plans, Codex reviews, results); the v2-era project
 handoff is `docs/HANDOFF.md`. The most load-bearing single document is
 `docs/reward_v3/REWARD_V3_V1_RERUN_RESULTS.md` (the upright-benchmark

@@ -1,0 +1,7 @@
+{"sequence_id": "scene-001000__clean", "scene_id": "scene-001000", "family": "clean", "severity_px": 0.0, "strain_p90": null, "strain_mean": null}
+{"sequence_id": "scene-001001__bend-02p00px", "scene_id": "scene-001001", "family": "bend", "severity_px": 2.0000012874603272, "strain_p90": null, "strain_mean": null}
+{"sequence_id": "scene-001001__moving_bend-08p00px", "scene_id": "scene-001001", "family": "moving_bend", "severity_px": 8.000001335144043, "strain_p90": 0.30899837613105774, "strain_mean": 0.24387161433696747}
+{"sequence_id": "scene-001002__clean", "scene_id": "scene-001002", "family": "clean", "severity_px": 0.0, "strain_p90": null, "strain_mean": null}
+{"sequence_id": "scene-001003__bend-02p00px", "scene_id": "scene-001003", "family": "bend", "severity_px": 2.0000001430511474, "strain_p90": null, "strain_mean": null}
+{"sequence_id": "scene-001003__moving_bend-08p00px", "scene_id": "scene-001003", "family": "moving_bend", "severity_px": 8.000000000000002, "strain_p90": 0.2902891933917999, "strain_mean": 0.26044216752052307}
+{"sequence_id": "scene-001004__clean", "scene_id": "scene-001004", "family": "clean", "severity_px": 0.0, "strain_p90": null, "strain_mean": null}

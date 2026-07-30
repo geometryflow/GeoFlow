@@ -1,0 +1,2509 @@
+{
+  "schema_version": 1,
+  "candidate": "monst3r_background_calibration",
+  "split": "development",
+  "gate": {
+    "maximum_nuisance_to_static_margin_ratio": 0.25,
+    "minimum_retained_valid_fraction": 0.95,
+    "minimum_positive_margin_fraction": 0.8,
+    "minimum_severity_rho": 0.8
+  },
+  "backbones": [
+    {
+      "backbone": "monst3r_global_100",
+      "calibration": {
+        "pnp_success_rate": 1.0,
+        "pnp_median_inlier_count": 4998.0,
+        "pnp_median_inlier_fraction": 0.9996,
+        "depth_scale_distribution": {
+          "min": 0.9994202211435976,
+          "median": 1.0003501658087641,
+          "max": 1.0015347840339288
+        },
+        "median_calibration_seconds": 0.00880875438451767
+      },
+      "variants": {
+        "raw": {
+          "structure": {
+            "mixed": {
+              "median_rigid_penalty": 0.0005348572740331292,
+              "median_absolute_rigid_penalty": 0.0005348572740331292,
+              "median_absolute_moving_background_drift": 9.822286665439606e-05,
+              "median_absolute_moving_background_drift_4px": 0.00014001294039189816,
+              "median_moving_background_severity_rho": 0.09999999999999999,
+              "median_retained_valid_fraction": 0.989181637763977,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015321302926167846,
+                  "rigid": 0.002066987566649914,
+                  "rigid_penalty": 0.0005348572740331292,
+                  "moving_background_drift_4px": -3.0060065910220146e-05,
+                  "moving_background_severity_rho": -0.7
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0014382860390469432,
+                  "rigid": 0.0019888461101800203,
+                  "rigid_penalty": 0.0005505600711330771,
+                  "moving_background_drift_4px": -0.00015115435235202312,
+                  "moving_background_severity_rho": 0.09999999999999999
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002409503795206547,
+                  "rigid": 0.002442722674459219,
+                  "rigid_penalty": 3.3218879252672195e-05,
+                  "moving_background_drift_4px": 0.00014473660849034786,
+                  "moving_background_severity_rho": 0.6
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001616105786524713,
+                  "rigid": 0.002416567876935005,
+                  "rigid_penalty": 0.0008004620904102921,
+                  "moving_background_drift_4px": -0.00014001294039189816,
+                  "moving_background_severity_rho": -0.39999999999999997
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0024768828880041838,
+                  "rigid": 0.002702094614505768,
+                  "rigid_penalty": 0.00022521172650158405,
+                  "moving_background_drift_4px": 3.5451026633381844e-05,
+                  "moving_background_severity_rho": 0.3
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 6.984197534620762e-05,
+              "median_absolute_deformation_margin": 0.00012152525596320629,
+              "median_signed_deformation_margin_4px": 9.082630276679993e-05,
+              "median_absolute_deformation_margin_4px": 0.00019886554218828678,
+              "positive_margin_fraction": 0.8,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015321302926167846,
+                  "bend": {
+                    "1": 0.0016536555485799909,
+                    "4": 0.0017838160274550319,
+                    "16": 0.002097034826874733
+                  },
+                  "margins": {
+                    "1": 0.00012152525596320629,
+                    "4": 0.0002516857348382473,
+                    "16": 0.0005649045342579484
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0014382860390469432,
+                  "bend": {
+                    "1": 0.0014650177909061313,
+                    "4": 0.0014491265174001455,
+                    "16": 0.0014644745970144868
+                  },
+                  "margins": {
+                    "1": 2.673175185918808e-05,
+                    "4": 1.0840478353202343e-05,
+                    "16": 2.6188557967543602e-05
+                  },
+                  "severity_rho": 0.39999999999999997
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002409503795206547,
+                  "bend": {
+                    "1": 0.0025322192814201117,
+                    "4": 0.0026083693373948336,
+                    "16": 0.0027837215457111597
+                  },
+                  "margins": {
+                    "1": 0.00012271548621356487,
+                    "4": 0.00019886554218828678,
+                    "16": 0.0003742177505046129
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001616105786524713,
+                  "bend": {
+                    "1": 0.0016192987095564604,
+                    "4": 0.001706932089291513,
+                    "16": 0.0016859477618709207
+                  },
+                  "margins": {
+                    "1": 3.192923031747341e-06,
+                    "4": 9.082630276679993e-05,
+                    "16": 6.984197534620762e-05
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0024768828880041838,
+                  "bend": {
+                    "1": 0.0023707107175141573,
+                    "4": 0.0022161263041198254,
+                    "16": 0.002207353711128235
+                  },
+                  "margins": {
+                    "1": -0.00010617217049002647,
+                    "4": -0.0002607565838843584,
+                    "16": -0.0002695291768759489
+                  },
+                  "severity_rho": -1.0
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 4.401202612525793,
+              "moving_to_static_margin": 0.808250646138401,
+              "moving_4px_to_static_margin_4px": 0.7040583242889473
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": true,
+                "severity_rho": false
+              }
+            }
+          },
+          "structure_centered": {
+            "mixed": {
+              "median_rigid_penalty": 0.0005351193249225616,
+              "median_absolute_rigid_penalty": 0.0005351193249225616,
+              "median_absolute_moving_background_drift": 8.313567377626896e-05,
+              "median_absolute_moving_background_drift_4px": 4.841550253331661e-05,
+              "median_moving_background_severity_rho": 0.0,
+              "median_retained_valid_fraction": 0.989181637763977,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.001531823305413127,
+                  "rigid": 0.0020669426303356886,
+                  "rigid_penalty": 0.0005351193249225616,
+                  "moving_background_drift_4px": -4.674075171351433e-05,
+                  "moving_background_severity_rho": -0.7
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0013865353539586067,
+                  "rigid": 0.0017888466827571392,
+                  "rigid_penalty": 0.0004023113287985325,
+                  "moving_background_drift_4px": 3.35529912263155e-05,
+                  "moving_background_severity_rho": 0.7
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002277292776852846,
+                  "rigid": 0.0024421957787126303,
+                  "rigid_penalty": 0.00016490300185978413,
+                  "moving_background_drift_4px": 0.0001449186820536852,
+                  "moving_background_severity_rho": 0.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0015483468305319548,
+                  "rigid": 0.0024152302648872137,
+                  "rigid_penalty": 0.0008668834343552589,
+                  "moving_background_drift_4px": -0.00022189924493432045,
+                  "moving_background_severity_rho": 0.6
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0021138591691851616,
+                  "rigid": 0.0026774147991091013,
+                  "rigid_penalty": 0.0005635556299239397,
+                  "moving_background_drift_4px": -4.841550253331661e-05,
+                  "moving_background_severity_rho": -0.09999999999999999
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 4.696997348219156e-05,
+              "median_absolute_deformation_margin": 7.853703573346138e-05,
+              "median_signed_deformation_margin_4px": 9.283144026994705e-05,
+              "median_absolute_deformation_margin_4px": 9.283144026994705e-05,
+              "positive_margin_fraction": 0.8,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.001531823305413127,
+                  "bend": {
+                    "1": 0.0016105595277622342,
+                    "4": 0.0017808779375627637,
+                    "16": 0.002078042132779956
+                  },
+                  "margins": {
+                    "1": 7.873622234910727e-05,
+                    "4": 0.00024905463214963675,
+                    "16": 0.0005462188273668289
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0013865353539586067,
+                  "bend": {
+                    "1": 0.0014335053274407983,
+                    "4": 0.0014306561788544059,
+                    "16": 0.0014065845170989633
+                  },
+                  "margins": {
+                    "1": 4.696997348219156e-05,
+                    "4": 4.412082489579916e-05,
+                    "16": 2.004916314035654e-05
+                  },
+                  "severity_rho": 0.19999999999999998
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002277292776852846,
+                  "bend": {
+                    "1": 0.0021987557411193848,
+                    "4": 0.0024318278301507235,
+                    "16": 0.0027832037303596735
+                  },
+                  "margins": {
+                    "1": -7.853703573346138e-05,
+                    "4": 0.0001545350532978773,
+                    "16": 0.0005059109535068274
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0015483468305319548,
+                  "bend": {
+                    "1": 0.0015676765469834208,
+                    "4": 0.0015658504562452435,
+                    "16": 0.001664977055042982
+                  },
+                  "margins": {
+                    "1": 1.9329716451466084e-05,
+                    "4": 1.7503625713288784e-05,
+                    "16": 0.00011663022451102734
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0021138591691851616,
+                  "bend": {
+                    "1": 0.002038877224549651,
+                    "4": 0.0022066906094551086,
+                    "16": 0.0020517329685389996
+                  },
+                  "margins": {
+                    "1": -7.498194463551044e-05,
+                    "4": 9.283144026994705e-05,
+                    "16": -6.212620064616203e-05
+                  },
+                  "severity_rho": 0.0
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 6.813592083340745,
+              "moving_to_static_margin": 1.0585537511043124,
+              "moving_4px_to_static_margin_4px": 0.521542080921376
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": true,
+                "severity_rho": false
+              }
+            }
+          }
+        },
+        "depth_scale": {
+          "structure": {
+            "mixed": {
+              "median_rigid_penalty": 0.0005367090925574303,
+              "median_absolute_rigid_penalty": 0.0005367090925574303,
+              "median_absolute_moving_background_drift": 8.402462117373943e-05,
+              "median_absolute_moving_background_drift_4px": 5.333428271114826e-05,
+              "median_moving_background_severity_rho": 0.0,
+              "median_retained_valid_fraction": 0.989181637763977,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015320186503231525,
+                  "rigid": 0.002068727742880583,
+                  "rigid_penalty": 0.0005367090925574303,
+                  "moving_background_drift_4px": -2.5538727641105652e-05,
+                  "moving_background_severity_rho": -0.7
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0013879046309739351,
+                  "rigid": 0.001792124705389142,
+                  "rigid_penalty": 0.0004042200744152069,
+                  "moving_background_drift_4px": 3.480399027466774e-05,
+                  "moving_background_severity_rho": 0.7
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0022795721888542175,
+                  "rigid": 0.002444307319819927,
+                  "rigid_penalty": 0.00016473513096570969,
+                  "moving_background_drift_4px": 0.000143066281452775,
+                  "moving_background_severity_rho": 0.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001569912419654429,
+                  "rigid": 0.002415494993329048,
+                  "rigid_penalty": 0.0008455825736746192,
+                  "moving_background_drift_4px": -0.00021331594325602055,
+                  "moving_background_severity_rho": 0.6
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0021336181089282036,
+                  "rigid": 0.0026800751220434904,
+                  "rigid_penalty": 0.0005464570131152868,
+                  "moving_background_drift_4px": -5.333428271114826e-05,
+                  "moving_background_severity_rho": -0.09999999999999999
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 5.048385355621576e-05,
+              "median_absolute_deformation_margin": 8.314265869557858e-05,
+              "median_signed_deformation_margin_4px": 7.114349864423275e-05,
+              "median_absolute_deformation_margin_4px": 7.114349864423275e-05,
+              "positive_margin_fraction": 0.8,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015320186503231525,
+                  "bend": {
+                    "1": 0.0016203585546463728,
+                    "4": 0.0017817439511418343,
+                    "16": 0.002079351805150509
+                  },
+                  "margins": {
+                    "1": 8.833990432322025e-05,
+                    "4": 0.0002497253008186817,
+                    "16": 0.0005473331548273563
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0013879046309739351,
+                  "bend": {
+                    "1": 0.0014383884845301509,
+                    "4": 0.0014307479141280055,
+                    "16": 0.0014095618389546871
+                  },
+                  "margins": {
+                    "1": 5.048385355621576e-05,
+                    "4": 4.284328315407038e-05,
+                    "16": 2.165720798075199e-05
+                  },
+                  "severity_rho": 0.19999999999999998
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0022795721888542175,
+                  "bend": {
+                    "1": 0.002223085844889283,
+                    "4": 0.002460840158164501,
+                    "16": 0.0027837117668241262
+                  },
+                  "margins": {
+                    "1": -5.648634396493435e-05,
+                    "4": 0.00018126796931028366,
+                    "16": 0.0005041395779699087
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001569912419654429,
+                  "bend": {
+                    "1": 0.0015724162803962827,
+                    "4": 0.0015787973534315825,
+                    "16": 0.00167100562248379
+                  },
+                  "margins": {
+                    "1": 2.503860741853714e-06,
+                    "4": 8.884933777153492e-06,
+                    "16": 0.00010109320282936096
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0021336181089282036,
+                  "bend": {
+                    "1": 0.002037651836872101,
+                    "4": 0.0022047616075724363,
+                    "16": 0.002050475450232625
+                  },
+                  "margins": {
+                    "1": -9.596627205610275e-05,
+                    "4": 7.114349864423275e-05,
+                    "16": -8.314265869557858e-05
+                  },
+                  "severity_rho": 0.0
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 6.455279407440597,
+              "moving_to_static_margin": 1.010607821448074,
+              "moving_4px_to_static_margin_4px": 0.7496719127893468
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": true,
+                "severity_rho": false
+              }
+            }
+          },
+          "structure_centered": {
+            "mixed": {
+              "median_rigid_penalty": 0.0005352826556190848,
+              "median_absolute_rigid_penalty": 0.0005352826556190848,
+              "median_absolute_moving_background_drift": 8.275173604488373e-05,
+              "median_absolute_moving_background_drift_4px": 5.2247894927859306e-05,
+              "median_moving_background_severity_rho": 0.0,
+              "median_retained_valid_fraction": 0.989181637763977,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015317891957238317,
+                  "rigid": 0.0020670718513429165,
+                  "rigid_penalty": 0.0005352826556190848,
+                  "moving_background_drift_4px": -4.6964967623353004e-05,
+                  "moving_background_severity_rho": -0.7
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0013878080062568188,
+                  "rigid": 0.0017888830043375492,
+                  "rigid_penalty": 0.00040107499808073044,
+                  "moving_background_drift_4px": 3.374821972101927e-05,
+                  "moving_background_severity_rho": 0.7
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0022758266422897577,
+                  "rigid": 0.0024422798305749893,
+                  "rigid_penalty": 0.0001664531882852316,
+                  "moving_background_drift_4px": 0.00014482159167528152,
+                  "moving_background_severity_rho": 0.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.00155029003508389,
+                  "rigid": 0.0024136044085025787,
+                  "rigid_penalty": 0.0008633143734186888,
+                  "moving_background_drift_4px": -0.0002133313100785017,
+                  "moving_background_severity_rho": 0.6
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.002130488632246852,
+                  "rigid": 0.0026769842952489853,
+                  "rigid_penalty": 0.0005464956630021334,
+                  "moving_background_drift_4px": -5.2247894927859306e-05,
+                  "moving_background_severity_rho": -0.09999999999999999
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 4.5116525143384933e-05,
+              "median_absolute_deformation_margin": 7.989117875695229e-05,
+              "median_signed_deformation_margin_4px": 7.418100722134113e-05,
+              "median_absolute_deformation_margin_4px": 7.418100722134113e-05,
+              "positive_margin_fraction": 0.8,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015317891957238317,
+                  "bend": {
+                    "1": 0.001611680374480784,
+                    "4": 0.001781672122888267,
+                    "16": 0.0020790789276361465
+                  },
+                  "margins": {
+                    "1": 7.989117875695229e-05,
+                    "4": 0.0002498829271644354,
+                    "16": 0.0005472897319123149
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0013878080062568188,
+                  "bend": {
+                    "1": 0.0014329245314002037,
+                    "4": 0.001430079573765397,
+                    "16": 0.0014081200351938605
+                  },
+                  "margins": {
+                    "1": 4.5116525143384933e-05,
+                    "4": 4.22715675085783e-05,
+                    "16": 2.031202893704176e-05
+                  },
+                  "severity_rho": 0.19999999999999998
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0022758266422897577,
+                  "bend": {
+                    "1": 0.0022029420360922813,
+                    "4": 0.0024372104089707136,
+                    "16": 0.002783198142424226
+                  },
+                  "margins": {
+                    "1": -7.288460619747639e-05,
+                    "4": 0.0001613837666809559,
+                    "16": 0.0005073715001344681
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.00155029003508389,
+                  "bend": {
+                    "1": 0.0015721735544502735,
+                    "4": 0.0015693764435127378,
+                    "16": 0.00166878302115947
+                  },
+                  "margins": {
+                    "1": 2.1883519366383553e-05,
+                    "4": 1.908640842884779e-05,
+                    "16": 0.00011849298607558012
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.002130488632246852,
+                  "bend": {
+                    "1": 0.0020365111995488405,
+                    "4": 0.002204669639468193,
+                    "16": 0.002048012800514698
+                  },
+                  "margins": {
+                    "1": -9.39774326980114e-05,
+                    "4": 7.418100722134113e-05,
+                    "16": -8.247583173215389e-05
+                  },
+                  "severity_rho": 0.0
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 6.700147174540262,
+              "moving_to_static_margin": 1.035805671319908,
+              "moving_4px_to_static_margin_4px": 0.7043298127775772
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": true,
+                "severity_rho": false
+              }
+            }
+          }
+        },
+        "static_pnp": {
+          "structure": {
+            "mixed": {
+              "median_rigid_penalty": 0.0005280657205730677,
+              "median_absolute_rigid_penalty": 0.0005280657205730677,
+              "median_absolute_moving_background_drift": 3.623124212026596e-05,
+              "median_absolute_moving_background_drift_4px": 1.700245775282383e-05,
+              "median_moving_background_severity_rho": -0.39999999999999997,
+              "median_retained_valid_fraction": 0.9891577959060669,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0018015033565461636,
+                  "rigid": 0.001972334226593375,
+                  "rigid_penalty": 0.00017083087004721165,
+                  "moving_background_drift_4px": -7.832422852516174e-07,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015925930347293615,
+                  "rigid": 0.002120658755302429,
+                  "rigid_penalty": 0.0005280657205730677,
+                  "moving_background_drift_4px": -1.4759600162506104e-05,
+                  "moving_background_severity_rho": 0.49999999999999994
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021976931020617485,
+                  "rigid": 0.002557148225605488,
+                  "rigid_penalty": 0.0003594551235437393,
+                  "moving_background_drift_4px": 1.700245775282383e-05,
+                  "moving_background_severity_rho": -0.39999999999999997
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017535501392558217,
+                  "rigid": 0.002422067802399397,
+                  "rigid_penalty": 0.0006685176631435752,
+                  "moving_background_drift_4px": -3.434182144701481e-05,
+                  "moving_background_severity_rho": 0.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0019063084619119763,
+                  "rigid": 0.0026043765246868134,
+                  "rigid_penalty": 0.000698068062774837,
+                  "moving_background_drift_4px": -6.793485954403877e-05,
+                  "moving_background_severity_rho": -0.8999999999999998
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 6.0309888795018196e-05,
+              "median_absolute_deformation_margin": 0.00010491767898201942,
+              "median_signed_deformation_margin_4px": 6.0309888795018196e-05,
+              "median_absolute_deformation_margin_4px": 0.00010491767898201942,
+              "positive_margin_fraction": 0.6666666666666666,
+              "median_severity_rho": 1.0,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0018015033565461636,
+                  "bend": {
+                    "1": 0.001835322822444141,
+                    "4": 0.002107371808961034,
+                    "16": 0.0021620020270347595
+                  },
+                  "margins": {
+                    "1": 3.381946589797735e-05,
+                    "4": 0.00030586845241487026,
+                    "16": 0.00036049867048859596
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015925930347293615,
+                  "bend": {
+                    "1": 0.0016371951205655932,
+                    "4": 0.0016529029235243797,
+                    "16": 0.0016774936811998487
+                  },
+                  "margins": {
+                    "1": 4.460208583623171e-05,
+                    "4": 6.0309888795018196e-05,
+                    "16": 8.490064647048712e-05
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021976931020617485,
+                  "bend": {
+                    "1": 0.002320927567780018,
+                    "4": 0.002373846247792244,
+                    "16": 0.002426360733807087
+                  },
+                  "margins": {
+                    "1": 0.00012323446571826935,
+                    "4": 0.00017615314573049545,
+                    "16": 0.00022866763174533844
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017535501392558217,
+                  "bend": {
+                    "1": 0.0016774418763816357,
+                    "4": 0.0016486324602738023,
+                    "16": 0.0016073602018877864
+                  },
+                  "margins": {
+                    "1": -7.610826287418604e-05,
+                    "4": -0.00010491767898201942,
+                    "16": -0.00014618993736803532
+                  },
+                  "severity_rho": -1.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0019063084619119763,
+                  "bend": {
+                    "1": 0.0019054760923609138,
+                    "4": 0.0018889588536694646,
+                    "16": 0.0020801525097340345
+                  },
+                  "margins": {
+                    "1": -8.323695510625839e-07,
+                    "4": -1.734960824251175e-05,
+                    "16": 0.0001738440478220582
+                  },
+                  "severity_rho": 0.19999999999999998
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 5.033143371991354,
+              "moving_to_static_margin": 0.3453301909821623,
+              "moving_4px_to_static_margin_4px": 0.16205522193964733
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": true,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": false,
+                "severity_rho": true
+              }
+            }
+          },
+          "structure_centered": {
+            "mixed": {
+              "median_rigid_penalty": 0.0004391283728182316,
+              "median_absolute_rigid_penalty": 0.0004391283728182316,
+              "median_absolute_moving_background_drift": 3.6322278901934624e-05,
+              "median_absolute_moving_background_drift_4px": 3.2736221328377724e-05,
+              "median_moving_background_severity_rho": -0.7,
+              "median_retained_valid_fraction": 0.9891577959060669,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015306647401303053,
+                  "rigid": 0.001969793112948537,
+                  "rigid_penalty": 0.0004391283728182316,
+                  "moving_background_drift_4px": -3.2736221328377724e-05,
+                  "moving_background_severity_rho": -0.9999999999999999
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015718936920166016,
+                  "rigid": 0.0020104381255805492,
+                  "rigid_penalty": 0.0004385444335639477,
+                  "moving_background_drift_4px": 4.6430155634880066e-05,
+                  "moving_background_severity_rho": 0.7
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021463159937411547,
+                  "rigid": 0.00253011635504663,
+                  "rigid_penalty": 0.00038380036130547523,
+                  "moving_background_drift_4px": 1.4012213796377182e-05,
+                  "moving_background_severity_rho": -0.7
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017008830327540636,
+                  "rigid": 0.002175594214349985,
+                  "rigid_penalty": 0.0004747111815959215,
+                  "moving_background_drift_4px": 1.1501135304570198e-05,
+                  "moving_background_severity_rho": 0.9999999999999999
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018860332202166319,
+                  "rigid": 0.002582535380497575,
+                  "rigid_penalty": 0.0006965021602809429,
+                  "moving_background_drift_4px": -8.536293171346188e-05,
+                  "moving_background_severity_rho": -0.7
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 3.8965255953371525e-05,
+              "median_absolute_deformation_margin": 8.23059817776084e-05,
+              "median_signed_deformation_margin_4px": 3.7614256143569946e-05,
+              "median_absolute_deformation_margin_4px": 6.979505997151136e-05,
+              "positive_margin_fraction": 0.8,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015306647401303053,
+                  "bend": {
+                    "1": 0.0016129707219079137,
+                    "4": 0.0017286682268604636,
+                    "16": 0.0021596497390419245
+                  },
+                  "margins": {
+                    "1": 8.23059817776084e-05,
+                    "4": 0.00019800348673015833,
+                    "16": 0.0006289849989116192
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015718936920166016,
+                  "bend": {
+                    "1": 0.001610858947969973,
+                    "4": 0.0016095079481601715,
+                    "16": 0.0016754928510636091
+                  },
+                  "margins": {
+                    "1": 3.8965255953371525e-05,
+                    "4": 3.7614256143569946e-05,
+                    "16": 0.00010359915904700756
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021463159937411547,
+                  "bend": {
+                    "1": 0.002180103911086917,
+                    "4": 0.002297207247465849,
+                    "16": 0.0024210514966398478
+                  },
+                  "margins": {
+                    "1": 3.378791734576225e-05,
+                    "4": 0.00015089125372469425,
+                    "16": 0.0002747355028986931
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017008830327540636,
+                  "bend": {
+                    "1": 0.00167360610794276,
+                    "4": 0.0016310879727825522,
+                    "16": 0.0015506071504205465
+                  },
+                  "margins": {
+                    "1": -2.7276924811303616e-05,
+                    "4": -6.979505997151136e-05,
+                    "16": -0.00015027588233351707
+                  },
+                  "severity_rho": -1.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018860332202166319,
+                  "bend": {
+                    "1": 0.001900950213894248,
+                    "4": 0.0018879615236073732,
+                    "16": 0.00207912246696651
+                  },
+                  "margins": {
+                    "1": 1.491699367761612e-05,
+                    "4": 1.9283033907413483e-06,
+                    "16": 0.00019308924674987793
+                  },
+                  "severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 5.335315408845507,
+              "moving_to_static_margin": 0.4413078869538036,
+              "moving_4px_to_static_margin_4px": 0.46903350096324653
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": true,
+                "severity_rho": false
+              }
+            }
+          }
+        },
+        "static_pnp_depth_scale": {
+          "structure": {
+            "mixed": {
+              "median_rigid_penalty": 0.0004417633172124624,
+              "median_absolute_rigid_penalty": 0.0004417633172124624,
+              "median_absolute_moving_background_drift": 3.5024480894207954e-05,
+              "median_absolute_moving_background_drift_4px": 2.5551184080541134e-05,
+              "median_moving_background_severity_rho": -0.7,
+              "median_retained_valid_fraction": 0.9891577959060669,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015285005792975426,
+                  "rigid": 0.001970263896510005,
+                  "rigid_penalty": 0.0004417633172124624,
+                  "moving_background_drift_4px": -2.5551184080541134e-05,
+                  "moving_background_severity_rho": -0.9999999999999999
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015812574420124292,
+                  "rigid": 0.0020159611012786627,
+                  "rigid_penalty": 0.00043470365926623344,
+                  "moving_background_drift_4px": 4.505785182118416e-05,
+                  "moving_background_severity_rho": 0.7
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002154164481908083,
+                  "rigid": 0.0025314120575785637,
+                  "rigid_penalty": 0.00037724757567048073,
+                  "moving_background_drift_4px": 1.3248994946479797e-05,
+                  "moving_background_severity_rho": -0.7
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017295150319114327,
+                  "rigid": 0.002181531861424446,
+                  "rigid_penalty": 0.00045201682951301336,
+                  "moving_background_drift_4px": 9.806593880057335e-06,
+                  "moving_background_severity_rho": 0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018914645770564675,
+                  "rigid": 0.0025863756891340017,
+                  "rigid_penalty": 0.0006949111120775342,
+                  "moving_background_drift_4px": -8.841883391141891e-05,
+                  "moving_background_severity_rho": -0.8999999999999998
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 3.588979598134756e-05,
+              "median_absolute_deformation_margin": 8.722231723368168e-05,
+              "median_signed_deformation_margin_4px": 3.1469156965613365e-05,
+              "median_absolute_deformation_margin_4px": 8.722231723368168e-05,
+              "positive_margin_fraction": 0.7333333333333333,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015285005792975426,
+                  "bend": {
+                    "1": 0.0016099513741210103,
+                    "4": 0.0017266300274059176,
+                    "16": 0.00216068048030138
+                  },
+                  "margins": {
+                    "1": 8.145079482346773e-05,
+                    "4": 0.00019812944810837507,
+                    "16": 0.0006321799010038376
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015812574420124292,
+                  "bend": {
+                    "1": 0.0016171472379937768,
+                    "4": 0.0016127265989780426,
+                    "16": 0.0016873950371518731
+                  },
+                  "margins": {
+                    "1": 3.588979598134756e-05,
+                    "4": 3.1469156965613365e-05,
+                    "16": 0.00010613759513944387
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002154164481908083,
+                  "bend": {
+                    "1": 0.0021817199885845184,
+                    "4": 0.002298073610290885,
+                    "16": 0.002423727186396718
+                  },
+                  "margins": {
+                    "1": 2.755550667643547e-05,
+                    "4": 0.000143909128382802,
+                    "16": 0.00026956270448863506
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017295150319114327,
+                  "bend": {
+                    "1": 0.0016743371961638331,
+                    "4": 0.001642292714677751,
+                    "16": 0.0015508574433624744
+                  },
+                  "margins": {
+                    "1": -5.51778357475996e-05,
+                    "4": -8.722231723368168e-05,
+                    "16": -0.0001786575885489583
+                  },
+                  "severity_rho": -1.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018914645770564675,
+                  "bend": {
+                    "1": 0.0019021829357370734,
+                    "4": 0.0018884530290961266,
+                    "16": 0.002082900842651725
+                  },
+                  "margins": {
+                    "1": 1.0718358680605888e-05,
+                    "4": -3.0115479603409767e-06,
+                    "16": 0.00019143626559525728
+                  },
+                  "severity_rho": 0.39999999999999997
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 5.0647968458452235,
+              "moving_to_static_margin": 0.4015541206085148,
+              "moving_4px_to_static_margin_4px": 0.2929431926474239
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": false,
+                "severity_rho": false
+              }
+            }
+          },
+          "structure_centered": {
+            "mixed": {
+              "median_rigid_penalty": 0.00044113118201494217,
+              "median_absolute_rigid_penalty": 0.00044113118201494217,
+              "median_absolute_moving_background_drift": 3.664940595626831e-05,
+              "median_absolute_moving_background_drift_4px": 3.337941598147154e-05,
+              "median_moving_background_severity_rho": -0.7,
+              "median_retained_valid_fraction": 0.9891577959060669,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015284291002899408,
+                  "rigid": 0.001969560282304883,
+                  "rigid_penalty": 0.00044113118201494217,
+                  "moving_background_drift_4px": -3.337941598147154e-05,
+                  "moving_background_severity_rho": -0.9999999999999999
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.001574560534209013,
+                  "rigid": 0.0020133324433118105,
+                  "rigid_penalty": 0.0004387719091027975,
+                  "moving_background_drift_4px": 4.56799753010273e-05,
+                  "moving_background_severity_rho": 0.7
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002147188177332282,
+                  "rigid": 0.0025302076246589422,
+                  "rigid_penalty": 0.00038301944732666016,
+                  "moving_background_drift_4px": 1.4317221939563751e-05,
+                  "moving_background_severity_rho": -0.7
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001701572211459279,
+                  "rigid": 0.0021774861961603165,
+                  "rigid_penalty": 0.0004759139847010374,
+                  "moving_background_drift_4px": 1.1213356629014015e-05,
+                  "moving_background_severity_rho": 0.9999999999999999
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.001887747086584568,
+                  "rigid": 0.002582382410764694,
+                  "rigid_penalty": 0.0006946353241801262,
+                  "moving_background_drift_4px": -8.710799738764763e-05,
+                  "moving_background_severity_rho": -0.8999999999999998
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 3.910402301698923e-05,
+              "median_absolute_deformation_margin": 8.058920502662659e-05,
+              "median_signed_deformation_margin_4px": 3.791868221014738e-05,
+              "median_absolute_deformation_margin_4px": 7.02067045494914e-05,
+              "positive_margin_fraction": 0.8,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015284291002899408,
+                  "bend": {
+                    "1": 0.0016090183053165674,
+                    "4": 0.0017264026682823896,
+                    "16": 0.0021606101654469967
+                  },
+                  "margins": {
+                    "1": 8.058920502662659e-05,
+                    "4": 0.0001979735679924488,
+                    "16": 0.0006321810651570559
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.001574560534209013,
+                  "bend": {
+                    "1": 0.0016136645572260022,
+                    "4": 0.0016124792164191604,
+                    "16": 0.001676177722401917
+                  },
+                  "margins": {
+                    "1": 3.910402301698923e-05,
+                    "4": 3.791868221014738e-05,
+                    "16": 0.000101617188192904
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002147188177332282,
+                  "bend": {
+                    "1": 0.0021808785386383533,
+                    "4": 0.002298045204952359,
+                    "16": 0.0024220095947384834
+                  },
+                  "margins": {
+                    "1": 3.369036130607128e-05,
+                    "4": 0.00015085702762007713,
+                    "16": 0.00027482141740620136
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001701572211459279,
+                  "bend": {
+                    "1": 0.0016743364976719022,
+                    "4": 0.0016313655069097877,
+                    "16": 0.001550387591123581
+                  },
+                  "margins": {
+                    "1": -2.723571378737688e-05,
+                    "4": -7.02067045494914e-05,
+                    "16": -0.00015118462033569813
+                  },
+                  "severity_rho": -1.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.001887747086584568,
+                  "bend": {
+                    "1": 0.0019005192443728447,
+                    "4": 0.0018878504633903503,
+                    "16": 0.00208047847263515
+                  },
+                  "margins": {
+                    "1": 1.2772157788276672e-05,
+                    "4": 1.0337680578231812e-07,
+                    "16": 0.00019273138605058193
+                  },
+                  "severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 5.473824712245181,
+              "moving_to_static_margin": 0.4547681782461979,
+              "moving_4px_to_static_margin_4px": 0.47544484811904403
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": true,
+                "severity_rho": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "backbone": "monst3r_global_300",
+      "calibration": {
+        "pnp_success_rate": 1.0,
+        "pnp_median_inlier_count": 4998.0,
+        "pnp_median_inlier_fraction": 0.9996,
+        "depth_scale_distribution": {
+          "min": 0.9994515338698801,
+          "median": 1.0003442045917397,
+          "max": 1.0015444755896266
+        },
+        "median_calibration_seconds": 0.008810348808765411
+      },
+      "variants": {
+        "raw": {
+          "structure": {
+            "mixed": {
+              "median_rigid_penalty": 0.0004559820517897606,
+              "median_absolute_rigid_penalty": 0.0004559820517897606,
+              "median_absolute_moving_background_drift": 7.992447353899479e-05,
+              "median_absolute_moving_background_drift_4px": 6.148708052933216e-05,
+              "median_moving_background_severity_rho": -0.3,
+              "median_retained_valid_fraction": 0.9891864061355591,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015754980267956853,
+                  "rigid": 0.0020943728741258383,
+                  "rigid_penalty": 0.000518874847330153,
+                  "moving_background_drift_4px": -0.00013280147686600685,
+                  "moving_background_severity_rho": -0.3
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0014002419775351882,
+                  "rigid": 0.0018201866187155247,
+                  "rigid_penalty": 0.0004199446411803365,
+                  "moving_background_drift_4px": 2.7343747206032276e-05,
+                  "moving_background_severity_rho": -0.6
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002347358502447605,
+                  "rigid": 0.0028033405542373657,
+                  "rigid_penalty": 0.0004559820517897606,
+                  "moving_background_drift_4px": -0.00013092905282974243,
+                  "moving_background_severity_rho": -0.19999999999999998
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0016498251352459192,
+                  "rigid": 0.0023067824076861143,
+                  "rigid_penalty": 0.0006569572724401951,
+                  "moving_background_drift_4px": 6.460817530751228e-06,
+                  "moving_background_severity_rho": -0.3
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0025447022635489702,
+                  "rigid": 0.0026913259644061327,
+                  "rigid_penalty": 0.00014662370085716248,
+                  "moving_background_drift_4px": 6.148708052933216e-05,
+                  "moving_background_severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 8.043285924941301e-05,
+              "median_absolute_deformation_margin": 0.00016018887981772423,
+              "median_signed_deformation_margin_4px": 0.00016018887981772423,
+              "median_absolute_deformation_margin_4px": 0.0001619448885321617,
+              "positive_margin_fraction": 0.6,
+              "median_severity_rho": 0.39999999999999997,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015754980267956853,
+                  "bend": {
+                    "1": 0.001729560666717589,
+                    "4": 0.001737442915327847,
+                    "16": 0.002187744714319706
+                  },
+                  "margins": {
+                    "1": 0.0001540626399219036,
+                    "4": 0.0001619448885321617,
+                    "16": 0.0006122466875240207
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0014002419775351882,
+                  "bend": {
+                    "1": 0.0014947965973988175,
+                    "4": 0.0015604308573529124,
+                    "16": 0.0014806748367846012
+                  },
+                  "margins": {
+                    "1": 9.455461986362934e-05,
+                    "4": 0.00016018887981772423,
+                    "16": 8.043285924941301e-05
+                  },
+                  "severity_rho": 0.39999999999999997
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002347358502447605,
+                  "bend": {
+                    "1": 0.002400952624157071,
+                    "4": 0.002587673021480441,
+                    "16": 0.002521846443414688
+                  },
+                  "margins": {
+                    "1": 5.359412170946598e-05,
+                    "4": 0.00024031451903283596,
+                    "16": 0.00017448794096708298
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0016498251352459192,
+                  "bend": {
+                    "1": 0.0014782135840505362,
+                    "4": 0.0015088183572515845,
+                    "16": 0.0015857004327699542
+                  },
+                  "margins": {
+                    "1": -0.00017161155119538307,
+                    "4": -0.0001410067779943347,
+                    "16": -6.412470247596502e-05
+                  },
+                  "severity_rho": -0.19999999999999998
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0025447022635489702,
+                  "bend": {
+                    "1": 0.002499391557648778,
+                    "4": 0.002235933905467391,
+                    "16": 0.0022709043696522713
+                  },
+                  "margins": {
+                    "1": -4.531070590019226e-05,
+                    "4": -0.0003087683580815792,
+                    "16": -0.00027379789389669895
+                  },
+                  "severity_rho": -0.7999999999999999
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 2.8465275012136524,
+              "moving_to_static_margin": 0.498938962741604,
+              "moving_4px_to_static_margin_4px": 0.3796790444369044
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": false,
+                "severity_rho": false
+              }
+            }
+          },
+          "structure_centered": {
+            "mixed": {
+              "median_rigid_penalty": 0.0004332102835178375,
+              "median_absolute_rigid_penalty": 0.0004332102835178375,
+              "median_absolute_moving_background_drift": 7.596146315336227e-05,
+              "median_absolute_moving_background_drift_4px": 5.02890907227993e-05,
+              "median_moving_background_severity_rho": -0.3,
+              "median_retained_valid_fraction": 0.9891864061355591,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.001555604743771255,
+                  "rigid": 0.002093214774504304,
+                  "rigid_penalty": 0.0005376100307330489,
+                  "moving_background_drift_4px": -0.00013597030192613602,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.001382923685014248,
+                  "rigid": 0.0017252368852496147,
+                  "rigid_penalty": 0.0003423132002353668,
+                  "moving_background_drift_4px": 9.002233855426311e-05,
+                  "moving_background_severity_rho": 0.3
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.00215938244946301,
+                  "rigid": 0.0025925927329808474,
+                  "rigid_penalty": 0.0004332102835178375,
+                  "moving_background_drift_4px": -3.124610520899296e-05,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.00153682054951787,
+                  "rigid": 0.0022899219766259193,
+                  "rigid_penalty": 0.0007531014271080494,
+                  "moving_background_drift_4px": 2.6207417249679565e-06,
+                  "moving_background_severity_rho": -0.3
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0021295989863574505,
+                  "rigid": 0.0025392251554876566,
+                  "rigid_penalty": 0.0004096261691302061,
+                  "moving_background_drift_4px": 5.02890907227993e-05,
+                  "moving_background_severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 9.258766658604145e-05,
+              "median_absolute_deformation_margin": 9.258766658604145e-05,
+              "median_signed_deformation_margin_4px": 9.901542216539383e-05,
+              "median_absolute_deformation_margin_4px": 9.901542216539383e-05,
+              "positive_margin_fraction": 0.8,
+              "median_severity_rho": 0.39999999999999997,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.001555604743771255,
+                  "bend": {
+                    "1": 0.0017041177488863468,
+                    "4": 0.0016546201659366488,
+                    "16": 0.0021435113158077
+                  },
+                  "margins": {
+                    "1": 0.0001485130051150918,
+                    "4": 9.901542216539383e-05,
+                    "16": 0.0005879065720364451
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.001382923685014248,
+                  "bend": {
+                    "1": 0.0014919096138328314,
+                    "4": 0.0014855103800073266,
+                    "16": 0.0014330038102343678
+                  },
+                  "margins": {
+                    "1": 0.00010898592881858349,
+                    "4": 0.00010258669499307871,
+                    "16": 5.008012522011995e-05
+                  },
+                  "severity_rho": 0.19999999999999998
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.00215938244946301,
+                  "bend": {
+                    "1": 0.0022519701160490513,
+                    "4": 0.002443387871608138,
+                    "16": 0.0024531593080610037
+                  },
+                  "margins": {
+                    "1": 9.258766658604145e-05,
+                    "4": 0.00028400542214512825,
+                    "16": 0.00029377685859799385
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.00153682054951787,
+                  "bend": {
+                    "1": 0.0014666594797745347,
+                    "4": 0.0015050199581310153,
+                    "16": 0.001584457466378808
+                  },
+                  "margins": {
+                    "1": -7.016106974333525e-05,
+                    "4": -3.180059138685465e-05,
+                    "16": 4.763691686093807e-05
+                  },
+                  "severity_rho": 0.39999999999999997
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0021295989863574505,
+                  "bend": {
+                    "1": 0.002136552007868886,
+                    "4": 0.002120727440342307,
+                    "16": 0.002193721244111657
+                  },
+                  "margins": {
+                    "1": 6.953021511435509e-06,
+                    "4": -8.871546015143394e-06,
+                    "16": 6.412225775420666e-05
+                  },
+                  "severity_rho": 0.39999999999999997
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 4.678919984610007,
+              "moving_to_static_margin": 0.8204274495110156,
+              "moving_4px_to_static_margin_4px": 0.5078914943047678
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": true,
+                "severity_rho": false
+              }
+            }
+          }
+        },
+        "depth_scale": {
+          "structure": {
+            "mixed": {
+              "median_rigid_penalty": 0.0004267801996320486,
+              "median_absolute_rigid_penalty": 0.0004267801996320486,
+              "median_absolute_moving_background_drift": 7.416855078190565e-05,
+              "median_absolute_moving_background_drift_4px": 4.923064261674881e-05,
+              "median_moving_background_severity_rho": 0.09999999999999999,
+              "median_retained_valid_fraction": 0.9891864061355591,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015690946020185947,
+                  "rigid": 0.0020953225903213024,
+                  "rigid_penalty": 0.0005262279883027077,
+                  "moving_background_drift_4px": -0.00013356958515942097,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0013846161309629679,
+                  "rigid": 0.001727964379824698,
+                  "rigid_penalty": 0.0003433482488617301,
+                  "moving_background_drift_4px": 9.398791007697582e-05,
+                  "moving_background_severity_rho": 0.3
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021655261516571045,
+                  "rigid": 0.002592306351289153,
+                  "rigid_penalty": 0.0004267801996320486,
+                  "moving_background_drift_4px": -2.964097075164318e-05,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0015479198191314936,
+                  "rigid": 0.002289759460836649,
+                  "rigid_penalty": 0.0007418396417051554,
+                  "moving_background_drift_4px": 1.139473170042038e-06,
+                  "moving_background_severity_rho": 0.09999999999999999
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.002151303458958864,
+                  "rigid": 0.002536384854465723,
+                  "rigid_penalty": 0.0003850813955068588,
+                  "moving_background_drift_4px": 4.923064261674881e-05,
+                  "moving_background_severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 8.750415872782469e-05,
+              "median_absolute_deformation_margin": 8.750415872782469e-05,
+              "median_signed_deformation_margin_4px": 8.750415872782469e-05,
+              "median_absolute_deformation_margin_4px": 8.750415872782469e-05,
+              "positive_margin_fraction": 0.8,
+              "median_severity_rho": 0.39999999999999997,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015690946020185947,
+                  "bend": {
+                    "1": 0.0017074295319616795,
+                    "4": 0.0016565987607464194,
+                    "16": 0.002145807957276702
+                  },
+                  "margins": {
+                    "1": 0.00013833492994308472,
+                    "4": 8.750415872782469e-05,
+                    "16": 0.0005767133552581072
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0013846161309629679,
+                  "bend": {
+                    "1": 0.0014941788977012038,
+                    "4": 0.0014857301721349359,
+                    "16": 0.0014353811275213957
+                  },
+                  "margins": {
+                    "1": 0.00010956276673823595,
+                    "4": 0.00010111404117196798,
+                    "16": 5.076499655842781e-05
+                  },
+                  "severity_rho": 0.19999999999999998
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021655261516571045,
+                  "bend": {
+                    "1": 0.0022576695773750544,
+                    "4": 0.002448584884405136,
+                    "16": 0.002453052904456854
+                  },
+                  "margins": {
+                    "1": 9.214342571794987e-05,
+                    "4": 0.0002830587327480316,
+                    "16": 0.0002875267527997494
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0015479198191314936,
+                  "bend": {
+                    "1": 0.0014719113241881132,
+                    "4": 0.0015064467443153262,
+                    "16": 0.0015874640084803104
+                  },
+                  "margins": {
+                    "1": -7.600849494338036e-05,
+                    "4": -4.1473074816167355e-05,
+                    "16": 3.954418934881687e-05
+                  },
+                  "severity_rho": 0.39999999999999997
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.002151303458958864,
+                  "bend": {
+                    "1": 0.0021580196917057037,
+                    "4": 0.0021173744462430477,
+                    "16": 0.002193915192037821
+                  },
+                  "margins": {
+                    "1": 6.716232746839523e-06,
+                    "4": -3.39290127158165e-05,
+                    "16": 4.2611733078956604e-05
+                  },
+                  "severity_rho": 0.39999999999999997
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 4.8772561880117875,
+              "moving_to_static_margin": 0.8476002953482649,
+              "moving_4px_to_static_margin_4px": 0.5626091757521735
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": true,
+                "severity_rho": false
+              }
+            }
+          },
+          "structure_centered": {
+            "mixed": {
+              "median_rigid_penalty": 0.00043602194637060165,
+              "median_absolute_rigid_penalty": 0.00043602194637060165,
+              "median_absolute_moving_background_drift": 7.520068902522326e-05,
+              "median_absolute_moving_background_drift_4px": 4.94103878736496e-05,
+              "median_moving_background_severity_rho": 0.0,
+              "median_retained_valid_fraction": 0.9891864061355591,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015559582971036434,
+                  "rigid": 0.002093255752697587,
+                  "rigid_penalty": 0.0005372974555939436,
+                  "moving_background_drift_4px": -0.0001360052265226841,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.001382469548843801,
+                  "rigid": 0.0017260272288694978,
+                  "rigid_penalty": 0.00034355768002569675,
+                  "moving_background_drift_4px": 9.340699762105942e-05,
+                  "moving_background_severity_rho": 0.3
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021562702022492886,
+                  "rigid": 0.00259229214861989,
+                  "rigid_penalty": 0.00043602194637060165,
+                  "moving_background_drift_4px": -3.133108839392662e-05,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001538480632007122,
+                  "rigid": 0.0022888174280524254,
+                  "rigid_penalty": 0.0007503367960453033,
+                  "moving_background_drift_4px": 2.470333129167557e-07,
+                  "moving_background_severity_rho": 0.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.002148817293345928,
+                  "rigid": 0.0025347457267344,
+                  "rigid_penalty": 0.0003859284333884716,
+                  "moving_background_drift_4px": 4.94103878736496e-05,
+                  "moving_background_severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 9.643379598855972e-05,
+              "median_absolute_deformation_margin": 9.643379598855972e-05,
+              "median_signed_deformation_margin_4px": 9.643379598855972e-05,
+              "median_absolute_deformation_margin_4px": 9.643379598855972e-05,
+              "positive_margin_fraction": 0.8,
+              "median_severity_rho": 0.39999999999999997,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015559582971036434,
+                  "bend": {
+                    "1": 0.0017067502485588193,
+                    "4": 0.0016523920930922031,
+                    "16": 0.0021429473999887705
+                  },
+                  "margins": {
+                    "1": 0.00015079195145517588,
+                    "4": 9.643379598855972e-05,
+                    "16": 0.0005869891028851271
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.001382469548843801,
+                  "bend": {
+                    "1": 0.0014919833047315478,
+                    "4": 0.0014848702121526003,
+                    "16": 0.0014345042873173952
+                  },
+                  "margins": {
+                    "1": 0.00010951375588774681,
+                    "4": 0.00010240066330879927,
+                    "16": 5.203473847359419e-05
+                  },
+                  "severity_rho": 0.19999999999999998
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021562702022492886,
+                  "bend": {
+                    "1": 0.0022555545438081026,
+                    "4": 0.002445175312459469,
+                    "16": 0.0024521846789866686
+                  },
+                  "margins": {
+                    "1": 9.928434155881405e-05,
+                    "4": 0.0002889051102101803,
+                    "16": 0.00029591447673738003
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001538480632007122,
+                  "bend": {
+                    "1": 0.0014667750801891088,
+                    "4": 0.0015062234597280622,
+                    "16": 0.0015856764512136579
+                  },
+                  "margins": {
+                    "1": -7.170555181801319e-05,
+                    "4": -3.225717227905989e-05,
+                    "16": 4.7195819206535816e-05
+                  },
+                  "severity_rho": 0.39999999999999997
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.002148817293345928,
+                  "bend": {
+                    "1": 0.0021536543499678373,
+                    "4": 0.0021173744462430477,
+                    "16": 0.0021925168111920357
+                  },
+                  "margins": {
+                    "1": 4.8370566219091415e-06,
+                    "4": -3.144284710288048e-05,
+                    "16": 4.369951784610748e-05
+                  },
+                  "severity_rho": 0.39999999999999997
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 4.521464097735284,
+              "moving_to_static_margin": 0.77981674634217,
+              "moving_4px_to_static_margin_4px": 0.5123762615288039
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": true,
+                "severity_rho": false
+              }
+            }
+          }
+        },
+        "static_pnp": {
+          "structure": {
+            "mixed": {
+              "median_rigid_penalty": 0.000440782168880105,
+              "median_absolute_rigid_penalty": 0.000440782168880105,
+              "median_absolute_moving_background_drift": 3.597536124289036e-05,
+              "median_absolute_moving_background_drift_4px": 2.0107021555304527e-05,
+              "median_moving_background_severity_rho": -0.49999999999999994,
+              "median_retained_valid_fraction": 0.9891639351844788,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0018544526537880301,
+                  "rigid": 0.0019500227645039558,
+                  "rigid_penalty": 9.55701107159257e-05,
+                  "moving_background_drift_4px": 9.97120514512062e-06,
+                  "moving_background_severity_rho": -0.9999999999999999
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0016056033782660961,
+                  "rigid": 0.002046385547146201,
+                  "rigid_penalty": 0.000440782168880105,
+                  "moving_background_drift_4px": 6.885291077196598e-05,
+                  "moving_background_severity_rho": 0.49999999999999994
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0023048720322549343,
+                  "rigid": 0.002573575358837843,
+                  "rigid_penalty": 0.00026870332658290863,
+                  "moving_background_drift_4px": -4.8257410526275635e-05,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017631077207624912,
+                  "rigid": 0.0024253996089100838,
+                  "rigid_penalty": 0.0006622918881475925,
+                  "moving_background_drift_4px": -1.789722591638565e-05,
+                  "moving_background_severity_rho": 0.3
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018656750908121467,
+                  "rigid": 0.0025622709654271603,
+                  "rigid_penalty": 0.0006965958746150136,
+                  "moving_background_drift_4px": -2.0107021555304527e-05,
+                  "moving_background_severity_rho": -0.49999999999999994
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 2.6870518922805786e-05,
+              "median_absolute_deformation_margin": 7.737020496279001e-05,
+              "median_signed_deformation_margin_4px": 2.6870518922805786e-05,
+              "median_absolute_deformation_margin_4px": 2.9064016416668892e-05,
+              "positive_margin_fraction": 0.6,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0018544526537880301,
+                  "bend": {
+                    "1": 0.0017740220064297318,
+                    "4": 0.0021221928764134645,
+                    "16": 0.002149199601262808
+                  },
+                  "margins": {
+                    "1": -8.04306473582983e-05,
+                    "4": 0.0002677402226254344,
+                    "16": 0.0002947469474747777
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0016056033782660961,
+                  "bend": {
+                    "1": 0.0016457167221233249,
+                    "4": 0.001624339958652854,
+                    "16": 0.0016742052976042032
+                  },
+                  "margins": {
+                    "1": 4.0113343857228756e-05,
+                    "4": 1.873658038675785e-05,
+                    "16": 6.860191933810711e-05
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0023048720322549343,
+                  "bend": {
+                    "1": 0.002203800482675433,
+                    "4": 0.00233174255117774,
+                    "16": 0.0023812793660908937
+                  },
+                  "margins": {
+                    "1": -0.00010107154957950115,
+                    "4": 2.6870518922805786e-05,
+                    "16": 7.640733383595943e-05
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017631077207624912,
+                  "bend": {
+                    "1": 0.0016857375157997012,
+                    "4": 0.0016854653367772698,
+                    "16": 0.0015764367999508977
+                  },
+                  "margins": {
+                    "1": -7.737020496279001e-05,
+                    "4": -7.764238398522139e-05,
+                    "16": -0.00018667092081159353
+                  },
+                  "severity_rho": -1.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018656750908121467,
+                  "bend": {
+                    "1": 0.0018438478000462055,
+                    "4": 0.0018947391072288156,
+                    "16": 0.0020877753850072622
+                  },
+                  "margins": {
+                    "1": -2.1827290765941143e-05,
+                    "4": 2.9064016416668892e-05,
+                    "16": 0.00022210029419511557
+                  },
+                  "severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 5.697053136825633,
+              "moving_to_static_margin": 0.46497694119063204,
+              "moving_4px_to_static_margin_4px": 0.6918184075815715
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": false,
+                "severity_rho": false
+              }
+            }
+          },
+          "structure_centered": {
+            "mixed": {
+              "median_rigid_penalty": 0.00043480575550347567,
+              "median_absolute_rigid_penalty": 0.00043480575550347567,
+              "median_absolute_moving_background_drift": 3.0107679776847363e-05,
+              "median_absolute_moving_background_drift_4px": 3.701332025229931e-05,
+              "median_moving_background_severity_rho": -0.19999999999999998,
+              "median_retained_valid_fraction": 0.9891639351844788,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015233190497383475,
+                  "rigid": 0.0019436513539403677,
+                  "rigid_penalty": 0.00042033230420202017,
+                  "moving_background_drift_4px": -4.57162968814373e-06,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015313745243474841,
+                  "rigid": 0.002007197355851531,
+                  "rigid_penalty": 0.0004758228315040469,
+                  "moving_background_drift_4px": 5.1461393013596535e-05,
+                  "moving_background_severity_rho": 0.49999999999999994
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.00213467120192945,
+                  "rigid": 0.002549429191276431,
+                  "rigid_penalty": 0.00041475798934698105,
+                  "moving_background_drift_4px": -3.701332025229931e-05,
+                  "moving_background_severity_rho": -0.9999999999999999
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017302919877693057,
+                  "rigid": 0.0021650977432727814,
+                  "rigid_penalty": 0.00043480575550347567,
+                  "moving_background_drift_4px": 2.237735316157341e-05,
+                  "moving_background_severity_rho": 0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018591453554108739,
+                  "rigid": 0.0025440750177949667,
+                  "rigid_penalty": 0.0006849296623840928,
+                  "moving_background_drift_4px": -3.860890865325928e-05,
+                  "moving_background_severity_rho": -0.19999999999999998
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 4.531408194452524e-05,
+              "median_absolute_deformation_margin": 0.00011462846305221319,
+              "median_signed_deformation_margin_4px": 3.5258824937045574e-05,
+              "median_absolute_deformation_margin_4px": 0.00011462846305221319,
+              "positive_margin_fraction": 0.7333333333333333,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015233190497383475,
+                  "bend": {
+                    "1": 0.0015686331316828728,
+                    "4": 0.0017215816769748926,
+                    "16": 0.0021491176448762417
+                  },
+                  "margins": {
+                    "1": 4.531408194452524e-05,
+                    "4": 0.00019826262723654509,
+                    "16": 0.0006257985951378942
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015313745243474841,
+                  "bend": {
+                    "1": 0.0015584923094138503,
+                    "4": 0.0015520653687417507,
+                    "16": 0.0016564893303439021
+                  },
+                  "margins": {
+                    "1": 2.7117785066366196e-05,
+                    "4": 2.0690844394266605e-05,
+                    "16": 0.000125114805996418
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.00213467120192945,
+                  "bend": {
+                    "1": 0.002193026477470994,
+                    "4": 0.0023271464742720127,
+                    "16": 0.0023807359393686056
+                  },
+                  "margins": {
+                    "1": 5.835527554154396e-05,
+                    "4": 0.00019247527234256268,
+                    "16": 0.0002460647374391556
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017302919877693057,
+                  "bend": {
+                    "1": 0.0016681618290022016,
+                    "4": 0.0016156635247170925,
+                    "16": 0.0015693388413637877
+                  },
+                  "margins": {
+                    "1": -6.213015876710415e-05,
+                    "4": -0.00011462846305221319,
+                    "16": -0.00016095314640551805
+                  },
+                  "severity_rho": -1.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018591453554108739,
+                  "bend": {
+                    "1": 0.0018409002805128694,
+                    "4": 0.0018944041803479195,
+                    "16": 0.0020826475229114294
+                  },
+                  "margins": {
+                    "1": -1.8245074898004532e-05,
+                    "4": 3.5258824937045574e-05,
+                    "16": 0.00022350216750055552
+                  },
+                  "severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 3.793174434393506,
+              "moving_to_static_margin": 0.2626544836698485,
+              "moving_4px_to_static_margin_4px": 0.32289816391797704
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": false,
+                "severity_rho": false
+              }
+            }
+          }
+        },
+        "static_pnp_depth_scale": {
+          "structure": {
+            "mixed": {
+              "median_rigid_penalty": 0.0004319320432841778,
+              "median_absolute_rigid_penalty": 0.0004319320432841778,
+              "median_absolute_moving_background_drift": 2.950883936136961e-05,
+              "median_absolute_moving_background_drift_4px": 3.767642192542553e-05,
+              "median_moving_background_severity_rho": -0.19999999999999998,
+              "median_retained_valid_fraction": 0.9891639351844788,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015246367547661066,
+                  "rigid": 0.0019446786027401686,
+                  "rigid_penalty": 0.00042004184797406197,
+                  "moving_background_drift_4px": -3.520399332046509e-06,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015361651312559843,
+                  "rigid": 0.002010333351790905,
+                  "rigid_penalty": 0.0004741682205349207,
+                  "moving_background_drift_4px": 5.258247256278992e-05,
+                  "moving_background_severity_rho": 0.49999999999999994
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021505674812942743,
+                  "rigid": 0.0025506080128252506,
+                  "rigid_penalty": 0.0004000405315309763,
+                  "moving_background_drift_4px": -3.767642192542553e-05,
+                  "moving_background_severity_rho": -0.9999999999999999
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001737629296258092,
+                  "rigid": 0.0021695613395422697,
+                  "rigid_penalty": 0.0004319320432841778,
+                  "moving_background_drift_4px": 2.3024622350931168e-05,
+                  "moving_background_severity_rho": 0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.001860254560597241,
+                  "rigid": 0.00254472391679883,
+                  "rigid_penalty": 0.0006844693562015891,
+                  "moving_background_drift_4px": -3.9326492697000504e-05,
+                  "moving_background_severity_rho": -0.19999999999999998
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 4.231987986713648e-05,
+              "median_absolute_deformation_margin": 0.0001203794963657856,
+              "median_signed_deformation_margin_4px": 3.3784774132072926e-05,
+              "median_absolute_deformation_margin_4px": 0.0001203794963657856,
+              "positive_margin_fraction": 0.7333333333333333,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015246367547661066,
+                  "bend": {
+                    "1": 0.001566956634633243,
+                    "4": 0.0017211013473570347,
+                    "16": 0.0021502210292965174
+                  },
+                  "margins": {
+                    "1": 4.231987986713648e-05,
+                    "4": 0.00019646459259092808,
+                    "16": 0.0006255842745304108
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.0015361651312559843,
+                  "bend": {
+                    "1": 0.0015646576648578048,
+                    "4": 0.0015593732241541147,
+                    "16": 0.0016650387551635504
+                  },
+                  "margins": {
+                    "1": 2.849253360182047e-05,
+                    "4": 2.3208092898130417e-05,
+                    "16": 0.00012887362390756607
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.0021505674812942743,
+                  "bend": {
+                    "1": 0.002196576911956072,
+                    "4": 0.002328462665900588,
+                    "16": 0.0023828265257179737
+                  },
+                  "margins": {
+                    "1": 4.6009430661797523e-05,
+                    "4": 0.0001778951846063137,
+                    "16": 0.00023225904442369938
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.001737629296258092,
+                  "bend": {
+                    "1": 0.0016722441650927067,
+                    "4": 0.0016172497998923063,
+                    "16": 0.0015690331347286701
+                  },
+                  "margins": {
+                    "1": -6.538513116538525e-05,
+                    "4": -0.0001203794963657856,
+                    "16": -0.0001685961615294218
+                  },
+                  "severity_rho": -1.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.001860254560597241,
+                  "bend": {
+                    "1": 0.0018421717686578631,
+                    "4": 0.0018940393347293139,
+                    "16": 0.0020869451109319925
+                  },
+                  "margins": {
+                    "1": -1.8082791939377785e-05,
+                    "4": 3.3784774132072926e-05,
+                    "16": 0.0002266905503347516
+                  },
+                  "severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 3.588086479209943,
+              "moving_to_static_margin": 0.24513177287022317,
+              "moving_4px_to_static_margin_4px": 0.3129803917017713
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": true,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": false,
+                "severity_rho": false
+              }
+            }
+          },
+          "structure_centered": {
+            "mixed": {
+              "median_rigid_penalty": 0.000435293884947896,
+              "median_absolute_rigid_penalty": 0.000435293884947896,
+              "median_absolute_moving_background_drift": 3.2010371796786785e-05,
+              "median_absolute_moving_background_drift_4px": 3.69977205991745e-05,
+              "median_moving_background_severity_rho": -0.19999999999999998,
+              "median_retained_valid_fraction": 0.9891639351844788,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015198285691440105,
+                  "rigid": 0.0019442123593762517,
+                  "rigid_penalty": 0.00042438379023224115,
+                  "moving_background_drift_4px": -5.922745913267136e-06,
+                  "moving_background_severity_rho": -0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.001533898408524692,
+                  "rigid": 0.0020087603479623795,
+                  "rigid_penalty": 0.0004748619394376874,
+                  "moving_background_drift_4px": 5.2144983783364296e-05,
+                  "moving_background_severity_rho": 0.49999999999999994
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002135025802999735,
+                  "rigid": 0.002549496479332447,
+                  "rigid_penalty": 0.0004144706763327122,
+                  "moving_background_drift_4px": -3.69977205991745e-05,
+                  "moving_background_severity_rho": -0.9999999999999999
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017317268066108227,
+                  "rigid": 0.0021670206915587187,
+                  "rigid_penalty": 0.000435293884947896,
+                  "moving_background_drift_4px": 2.215476706624031e-05,
+                  "moving_background_severity_rho": 0.8999999999999998
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018584908684715629,
+                  "rigid": 0.0025428927037864923,
+                  "rigid_penalty": 0.0006844018353149295,
+                  "moving_background_drift_4px": -3.926083445549011e-05,
+                  "moving_background_severity_rho": -0.19999999999999998
+                }
+              ]
+            },
+            "static": {
+              "median_signed_deformation_margin": 4.57478454336524e-05,
+              "median_absolute_deformation_margin": 0.00011584593448787928,
+              "median_signed_deformation_margin_4px": 3.548944368958473e-05,
+              "median_absolute_deformation_margin_4px": 0.00011584593448787928,
+              "positive_margin_fraction": 0.7333333333333333,
+              "median_severity_rho": 0.7999999999999999,
+              "scenes": [
+                {
+                  "scene_id": "scene-001000",
+                  "clean": 0.0015198285691440105,
+                  "bend": {
+                    "1": 0.001565576414577663,
+                    "4": 0.0017189349746331573,
+                    "16": 0.002149438252672553
+                  },
+                  "margins": {
+                    "1": 4.57478454336524e-05,
+                    "4": 0.0001991064054891467,
+                    "16": 0.0006296096835285425
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001001",
+                  "clean": 0.001533898408524692,
+                  "bend": {
+                    "1": 0.0015614816220477223,
+                    "4": 0.0015545489732176065,
+                    "16": 0.001657388056628406
+                  },
+                  "margins": {
+                    "1": 2.758321352303028e-05,
+                    "4": 2.0650564692914486e-05,
+                    "16": 0.000123489648103714
+                  },
+                  "severity_rho": 0.7999999999999999
+                },
+                {
+                  "scene_id": "scene-001002",
+                  "clean": 0.002135025802999735,
+                  "bend": {
+                    "1": 0.002193281427025795,
+                    "4": 0.0023274223785847425,
+                    "16": 0.002381253521889448
+                  },
+                  "margins": {
+                    "1": 5.8255624026060104e-05,
+                    "4": 0.00019239657558500767,
+                    "16": 0.0002462277188897133
+                  },
+                  "severity_rho": 1.0
+                },
+                {
+                  "scene_id": "scene-001003",
+                  "clean": 0.0017317268066108227,
+                  "bend": {
+                    "1": 0.001669026562012732,
+                    "4": 0.0016158808721229434,
+                    "16": 0.001569019048474729
+                  },
+                  "margins": {
+                    "1": -6.270024459809065e-05,
+                    "4": -0.00011584593448787928,
+                    "16": -0.00016270775813609362
+                  },
+                  "severity_rho": -1.0
+                },
+                {
+                  "scene_id": "scene-001004",
+                  "clean": 0.0018584908684715629,
+                  "bend": {
+                    "1": 0.001840649638324976,
+                    "4": 0.0018939803121611476,
+                    "16": 0.002084653824567795
+                  },
+                  "margins": {
+                    "1": -1.7841230146586895e-05,
+                    "4": 3.548944368958473e-05,
+                    "16": 0.00022616295609623194
+                  },
+                  "severity_rho": 0.7999999999999999
+                }
+              ]
+            },
+            "nuisance_ratios": {
+              "rigid_to_static_margin": 3.757524050129182,
+              "moving_to_static_margin": 0.27631847365464485,
+              "moving_4px_to_static_margin_4px": 0.3193700388600646
+            },
+            "gate": {
+              "pass": false,
+              "checks": {
+                "rigid_ratio": false,
+                "moving_ratio": false,
+                "moving_4px_ratio": false,
+                "retained_valid_fraction": true,
+                "positive_margin_fraction": false,
+                "severity_rho": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

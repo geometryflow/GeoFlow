@@ -1,0 +1,7 @@
+{"sequence_id": "scene-001000__moving_bend-02p00px", "scene_id": "scene-001000", "family": "moving_bend", "severity_px": 2.000000452995301, "proc_p90": 0.011139578558504584, "n": 50}
+{"sequence_id": "scene-001001__bend-08p00px", "scene_id": "scene-001001", "family": "bend", "severity_px": 8.0, "proc_p90": null, "n": 0}
+{"sequence_id": "scene-001001__rigid-translate", "scene_id": "scene-001001", "family": "rigid_translate", "severity_px": 0.0, "proc_p90": 0.008560858108103283, "n": 49}
+{"sequence_id": "scene-001002__moving_bend-02p00px", "scene_id": "scene-001002", "family": "moving_bend", "severity_px": 2.000000381469727, "proc_p90": 0.012659986875951292, "n": 50}
+{"sequence_id": "scene-001003__bend-08p00px", "scene_id": "scene-001003", "family": "bend", "severity_px": 8.000001335144043, "proc_p90": null, "n": 0}
+{"sequence_id": "scene-001003__rigid-translate", "scene_id": "scene-001003", "family": "rigid_translate", "severity_px": 0.0, "proc_p90": 0.014231800101697447, "n": 49}
+{"sequence_id": "scene-001004__moving_bend-02p00px", "scene_id": "scene-001004", "family": "moving_bend", "severity_px": 2.0000001430511474, "proc_p90": 0.009797280747443439, "n": 48}

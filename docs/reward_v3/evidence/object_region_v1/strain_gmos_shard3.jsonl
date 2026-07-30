@@ -1,0 +1,8 @@
+{"sequence_id": "scene-001000__bend-08p00px", "scene_id": "scene-001000", "family": "bend", "severity_px": 7.999999904632569, "strain_p90": null, "strain_mean": null}
+{"sequence_id": "scene-001000__rigid-translate", "scene_id": "scene-001000", "family": "rigid_translate", "severity_px": 0.0, "strain_p90": 0.28198009729385376, "strain_mean": 0.21480408310890198}
+{"sequence_id": "scene-001001__moving_bend-02p00px", "scene_id": "scene-001001", "family": "moving_bend", "severity_px": 2.0000005245208743, "strain_p90": 0.2839173674583435, "strain_mean": 0.2139337807893753}
+{"sequence_id": "scene-001002__bend-08p00px", "scene_id": "scene-001002", "family": "bend", "severity_px": 8.000000381469727, "strain_p90": null, "strain_mean": null}
+{"sequence_id": "scene-001002__rigid-translate", "scene_id": "scene-001002", "family": "rigid_translate", "severity_px": 0.0, "strain_p90": 0.28029629588127136, "strain_mean": 0.20680707693099976}
+{"sequence_id": "scene-001003__moving_bend-02p00px", "scene_id": "scene-001003", "family": "moving_bend", "severity_px": 2.0000012397766116, "strain_p90": 0.28723472356796265, "strain_mean": 0.23897972702980042}
+{"sequence_id": "scene-001004__bend-08p00px", "scene_id": "scene-001004", "family": "bend", "severity_px": 8.000001239776612, "strain_p90": null, "strain_mean": null}
+{"sequence_id": "scene-001004__rigid-translate", "scene_id": "scene-001004", "family": "rigid_translate", "severity_px": 0.0, "strain_p90": 0.28059548139572144, "strain_mean": 0.20343346893787384}
