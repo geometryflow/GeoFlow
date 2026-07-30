@@ -72,8 +72,7 @@ def main():
         m = meta(args.root, sid)
         g = gt(args.root, sid)
         for key in g.files:
-            if not np.all(np.isfinite(g[key].astype(np.float64))) \
-                    and g[key].dtype.kind == "f":
+            if g[key].dtype.kind == "f" and not np.all(np.isfinite(g[key])):
                 fail(f"{sid}: non-finite GT {key}")
         # (2) camera constant across frames
         K0, P0 = cam(args.root, sid, 0)
