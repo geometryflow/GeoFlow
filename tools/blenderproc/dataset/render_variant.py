@@ -264,8 +264,8 @@ def build_scene_v2(seed: int, family: str):
         style="noise", scale=9.0, roughness=0.4,
     )
     target_mat = make_textured_material(
-        "target_mat", target_color, shade(target_color, 0.62),
-        style="noise", scale=18.0, roughness=0.38,
+        "target_mat", target_color, shade(target_color, 0.42),
+        style="voronoi", scale=14.0, roughness=0.55,
     )
 
     make_box("floor", (0.0, -1.5, -0.1), (5.0, 6.2, 0.1), floor_mat, 1)
@@ -322,6 +322,21 @@ def build_scene_v2(seed: int, family: str):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     for polygon in blender_obj.data.polygons:
         polygon.use_smooth = True
+
+    # support table under the target so it does not float (spans the
+    # rigid_translate/moving_bend motion range); v0's void hid this
+    object_bottom = 1.05 + min(corner[2] for corner in blender_obj.bound_box)
+    table_mat = make_textured_material(
+        "table_mat", shade(wall_color, 0.45), shade(wall_color, 0.28),
+        style="noise", scale=11.0, roughness=0.5,
+    )
+    make_box(
+        "target_table",
+        (-0.25, 1.05, object_bottom / 2.0),
+        (1.15, 0.55, object_bottom / 2.0),
+        table_mat,
+        3,
+    )
     panel_dark = shade(wall_color, 0.55)
     panel_mat = make_checker_material("wall_panel_mat", wall_color, panel_dark)
     wall_panel_material = panel_mat if family in ("wall_clean", "wall_bend") else wall_mats[0]
@@ -345,10 +360,18 @@ def add_lights_v2() -> None:
         light.set_radius(1.8)
 
 
-def add_camera_trajectory(frames: int, seed: int) -> list[list[list[float]]]:
+def add_camera_trajectory(
+    frames: int, seed: int, scene_version: int = 1
+) -> list[list[list[float]]]:
     rng = np.random.default_rng(seed + 10_000)
     lateral = float(rng.uniform(-0.2, 0.2))
     target = np.array((0.0, 1.0, 0.95))
+    # v0 stored 180-degree-rotated images (negative fx/fy in the recorded K,
+    # self-consistent GT). v2 uses explicit positive-K intrinsics, whose
+    # write path is unflipped — the upright camera then yields an upright
+    # image (verified empirically; a pi in-plane roll under positive K
+    # produced inverted frames).
+    inplane = None
     poses = []
     for frame in range(frames):
         alpha = frame / max(frames - 1, 1)
@@ -357,7 +380,9 @@ def add_camera_trajectory(frames: int, seed: int) -> list[list[list[float]]]:
             -5.5 + 0.65 * alpha,
             2.2 + 0.16 * np.sin(alpha * np.pi),
         ))
-        rotation = bproc.camera.rotation_from_forward_vec(target - location)
+        rotation = bproc.camera.rotation_from_forward_vec(
+            target - location, inplane_rot=inplane
+        )
         pose = bproc.math.build_transformation_mat(location, rotation)
         bproc.camera.add_camera_pose(pose, frame=frame)
         poses.append(np.asarray(pose).tolist())
@@ -629,13 +654,29 @@ def main() -> None:
     bproc.renderer.set_denoiser("INTEL" if args.denoiser == "intel" else None)
     bproc.renderer.set_world_background([0.035, 0.04, 0.05], strength=0.35)
     bproc.camera.set_resolution(args.width, args.height)
-    bproc.camera.set_intrinsics_from_blender_params(lens=42.0)
+    if args.scene_version == 2:
+        # ~62 degree horizontal FOV (v0's effective FOV was ~113 degrees,
+        # far wider than typical generated video)
+        focal = (args.width / 2.0) / np.tan(np.deg2rad(62.0) / 2.0)
+        bproc.camera.set_intrinsics_from_K_matrix(
+            np.array([
+                [focal, 0.0, args.width / 2.0],
+                [0.0, focal, args.height / 2.0],
+                [0.0, 0.0, 1.0],
+            ]),
+            args.width,
+            args.height,
+        )
+    else:
+        bproc.camera.set_intrinsics_from_blender_params(lens=42.0)
 
     if args.scene_version == 2:
         target = build_scene_v2(args.scene_seed, args.family)
     else:
         target = build_scene(args.scene_seed, args.family)
-    camera_poses = add_camera_trajectory(args.frames, args.scene_seed)
+    camera_poses = add_camera_trajectory(
+        args.frames, args.scene_seed, args.scene_version
+    )
     bproc.utility.set_keyframe_render_interval(frame_start=0, frame_end=args.frames)
 
     if args.scene_version == 2:
