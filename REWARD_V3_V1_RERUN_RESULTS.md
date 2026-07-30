@@ -1,0 +1,57 @@
+# Upright v1 rerun: MonST3R background calibration table
+
+Date: 2026-07-30. Dataset: blenderproc_dataset_v1 (scene v2 generator:
+upright, closed textured room, 128spp+denoiser; 8 scenes, same
+split structure as v0; GT verified exact). Same frozen protocol, eval
+code, and gates as the v0 run (env-overridden paths only).
+
+## Headline
+
+Every variant still fails the frozen gate — but for the OPPOSITE reason,
+and the result closes the whole-frame question for good.
+
+Absolute numbers (structure cue, medians):
+
+| | v0 raw | v1 raw | change |
+| --- | ---: | ---: | ---: |
+| rigid nuisance | 0.0060 / 0.0104 | 0.00054 / 0.00046 | 11-23x lower |
+| moving drift | 0.0019 / 0.0023 | 0.00010 / 0.00008 | ~20x lower |
+| static deformation margin | 0.0060 / 0.0076 | 0.00012 / 0.00016 | ~50x lower |
+
+(100 / 300 variants.) PnP inliers 56% -> 99.96%; fitted depth scales
+0.96 -> 1.0003; per-scene rigid penalty spread [-0.001, 0.016] ->
+[0.00003, 0.0008].
+
+## Interpretation
+
+1. On upright, textured, low-noise data the MonST3R+UFM geometry becomes
+   uniformly excellent: nuisance drops by an order of magnitude and the
+   per-scene spread nearly vanishes. Dataset pathology — not estimator
+   capability — dominated every v0-era estimator conclusion. v0-derived
+   verdicts (backbone ratios, noise floors, calibration effects) are
+   retired; they measured the dataset.
+2. The static-bend margin collapsed even faster (~50x) than the
+   nuisance, so the margin-normalized ratios LOOK worse (4-7x). This
+   confirms the earlier diagnosis exactly: the whole-frame background
+   margin always was contamination signal. With good geometry the
+   background is genuinely invariant to the object's deformation — as it
+   should be — so a whole-frame background score cannot carry the
+   deformation ladder EVEN IN PRINCIPLE. That framing is now formally
+   dead, independent of estimator quality.
+3. What remains true and useful: the calibrated background term is now a
+   very low-nuisance consistency check (absolute rigid penalty ~0.0005,
+   moving drift ~0.00003-0.0001 after pnp+scale, PnP 100% success at
+   0.01 s/pair), i.e. the "background consistency with minimal motion
+   tax" component wanted for GRPO relative use.
+4. The deformation ladder must be scored OBJECT-LOCALLY. Next
+   measurement: object-region structure score on v1 (static-probe ladder
+   + the moving_bend-vs-rigid relative test that was at/below chance on
+   v0) — with flow EPE now ~0.3 px and depth error ~0.3%, severity 1-2
+   increments are above the estimator noise floor for the first time.
+
+## Artifacts
+
+- artifacts/reward_v3/geometry_background_calibration_v1/
+  background_calibration_report.{json,md} + per-sequence rows
+- artifacts/reward_v3/geometry_backbones_v1/ (MonST3R caches, 110 seqs)
+- artifacts/reward_v3/blenderproc_dataset_v1/ (96 sequences, manifest)
