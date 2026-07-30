@@ -70,3 +70,36 @@ browser's top section (http://localhost:8791).
 3. Family design for v1: add generation-artifact-mimicking families
    (temporally incoherent wobble/morph) alongside the smooth physical
    bends, per the perceptibility discussion.
+
+## Verification (2026-07-30, scene-001000 previews)
+
+GT self-consistency in the positive-K convention, using the UNCHANGED v0
+loaders (gt_formulation_study), all four preview sequences:
+- pose+depth rigid flow vs stored forward flow, static pixels: median
+  EPE 0.0001-0.0007 px (p95 <= 0.001 px) at horizons 1 and 40;
+- depth reprojection 0->40: median rel err 0.00000, 98.8% within 2%
+  (remainder = occlusion);
+- forward/backward cycle: 0.0000 px median;
+- oracle instance mask hugs the deformed+translated target exactly
+  (frame-60 overlay check);
+- severity calibration exact (achieved p90 = 4.000 / 8.000 px).
+The downstream pipelines therefore work on v2 without modification.
+
+Render noise, measured properly (GT-flow-warped consecutive-frame
+photometric residual on depth-valid, low-gradient static pixels — the
+tile metric was texture-confounded):
+- v0 clean: median 0.51, p90 1.77 (/255)
+- v2 clean: median 0.21, p90 0.52 -> 2.4x lower median, 3.4x lower tail.
+
+ESTIMATORS ON UPRIGHT DATA (the consequential result; matched clean
+sequence, scene-001000):
+- RAFT-Large direct k=40 EPE median: v0 2.44 px -> v2 0.30 px (8x).
+- DA3-Large depth median rel err (scale-aligned): 1.10% -> 0.27% (4x).
+
+Implication: much of what the v0 studies treated as the estimator noise
+floor was dataset pathology (rotation + texturelessness + void + render
+noise). At ~0.3 px long-horizon flow error, pairwise deformation
+increments of 0.6-1.2 px (severity 1-2) are no longer below the flow
+noise floor. The formulation-vs-estimator-vs-localization decomposition
+should be re-derived on upright v1 data before any further reward
+conclusions are drawn from v0.
