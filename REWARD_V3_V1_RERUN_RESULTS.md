@@ -120,3 +120,27 @@ object-term probes rerun with GMOS masks at frame 39.
   the object term.
 Scripts: MASK_SOURCE=gmos in object_region_{strain,procrustes}.py;
 masks under artifacts/reward_v3/motion_masks_v1/.
+
+## Maskless static-route tail (2026-07-30) — Jan's framing, confirmed
+
+"If the object does not move it IS the static route" — measured:
+windowed Procrustes over the full static route (GMOS-excluded where it
+fires, otherwise maskless), tail statistics, v1:
+
+- STATIC in-place ladder WITHOUT ANY MASK: bend beats clean 20/25 (p95),
+  21/25 (p98) down to 1 px severity. The v0 maskless-tails negative is
+  REVERSED on clean upright data: no localization needed for in-place
+  deformation; the tail of the static-route window distribution carries
+  the rung.
+- Remaining wrinkle: videos CONTAINING a moving object leak into the
+  static-route tail even after GMOS exclusion + 15 px dilation
+  (rigid-clean = +0.015 at p98, 10-100x the bend margins; moving_bend
+  background matches rigid, i.e. pure leakage not deformation). So the
+  static-route tail is comparable across videos with MATCHED moving
+  content (the GRPO group case), or needs a wider exclusion band /
+  boundary-window rejection before cross-content use.
+
+Object term status: moving path production-ready (GMOS+strain, 23/25);
+static path production-ready under matched-content comparison
+(maskless tail, 20-21/25); localization no longer required anywhere.
+Script: scripts/reward_v3/static_route_tail.py.
