@@ -55,3 +55,31 @@ Absolute numbers (structure cue, medians):
   background_calibration_report.{json,md} + per-sequence rows
 - artifacts/reward_v3/geometry_backbones_v1/ (MonST3R caches, 110 seqs)
 - artifacts/reward_v3/blenderproc_dataset_v1/ (96 sequences, manifest)
+
+## Object-region measurements on v1 (2026-07-30, oracle masks)
+
+GeCo structure cue inside the object region: NaN on moving objects (its
+camera-rigid occlusion logic excludes moving pixels by construction) and
+survivorship-biased on large static deformation — wrong instrument for
+the object term; the deformation formulation must be flow-based.
+
+RAFT strain p90 (k=40, translation-invariant) inside the eroded oracle
+mask — the decisive test that was AT/BELOW CHANCE on v0:
+
+- MIXED motion-matched relative test (moving_bend vs rigid_translate,
+  same scene): 5/5, 4/5, 5/5, 4/5, 5/5 correct at 1/2/4/8/16 px —
+  23/25, detection down to 1 px nominal severity. First positive
+  deformation-detection result under production-style estimators.
+- Motion tax remains huge in absolute terms (rigid-clean = +0.132 =
+  27x the 4 px increment): the object term is only usable in
+  motion-matched/paired comparisons (the GRPO group setting) or with the
+  dynamic-region formulation's motion normalization — never as an
+  absolute penalty (anti-motion hazard).
+- STATIC in-place ladder is NOT carried by p90 strain (rho ~0; only
+  16 px separates 5/5): smooth low-magnitude in-place deformation
+  produces tiny flow gradients. Known-good candidate for this rung from
+  the GT formulation study: local 3D Procrustes residual — next
+  measurement, on v1 with DA3 lift (depth err now 0.3%).
+
+Scripts: scripts/reward_v3/object_region_{eval,strain}.py; rows under
+artifacts/reward_v3/object_region_v1/.
