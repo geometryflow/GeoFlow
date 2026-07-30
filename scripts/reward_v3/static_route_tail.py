@@ -23,7 +23,7 @@ worker = FastRewardWorker(device=DEV,
 rows = [m for m in sorted(load_manifest(DS, split="development"), key=lambda m: m["sequence_id"])
         if m["family"] in ("clean", "rigid_translate", "moving_bend", "bend")]
 pys, pxs = procrustes_centers(H, W)
-out = open(f"artifacts/reward_v3/object_region_v1/tail_shard{shard}.jsonl", "w")
+out = open(f"artifacts/reward_v3/object_region_v1/tailsweep_shard{shard}.jsonl", "w")
 for m in rows[shard::nshard]:
     sd = os.path.join(DS, os.path.dirname(m["geometry_gt"]))
     fp = sorted(glob.glob(os.path.join(sd, "rgb/*.png")))
@@ -54,15 +54,20 @@ for m in rows[shard::nshard]:
     if prob is not None:
         if prob.shape != (H, W):
             prob = cv2.resize(prob, (W, H), interpolation=cv2.INTER_LINEAR)
-        gmos = cv2.dilate((prob >= 128).astype(np.uint8), np.ones((15,15),np.uint8)).astype(bool)
-    static_w = ~gmos[np.clip(pys.numpy(),0,H-1)[:,None], np.clip(pxs.numpy(),0,W-1)[None,:]]
-    vals = proc[static_w & np.isfinite(proc)]
-    vals = np.sort(vals)
+        gmos = (prob >= 128).astype(np.uint8)
     rec = {"sequence_id": m["sequence_id"], "scene_id": m["scene_id"],
-           "family": m["family"], "severity_px": float(m.get("achieved_projected_p90_px") or 0),
-           "n_windows": int(vals.size)}
-    for q in (95, 98, 99):
-        rec[f"p{q}"] = float(np.percentile(vals, q)) if vals.size > 20 else None
-    rec["top10_mean"] = float(vals[-10:].mean()) if vals.size > 20 else None
+           "family": m["family"], "severity_px": float(m.get("achieved_projected_p90_px") or 0)}
+    pyc = np.clip(pys.numpy(), 0, H - 1)[:, None]
+    pxc = np.clip(pxs.numpy(), 0, W - 1)[None, :]
+    for rad in (15, 41, 81, 121):
+        ex = cv2.dilate(gmos, np.ones((rad, rad), np.uint8)).astype(bool) \
+            if gmos.any() else np.zeros((H, W), bool)
+        static_w = ~ex[pyc, pxc]
+        vals = np.sort(proc[static_w & np.isfinite(proc)])
+        rec[f"r{rad}"] = {
+            "n": int(vals.size),
+            "p95": float(np.percentile(vals, 95)) if vals.size > 20 else None,
+            "p98": float(np.percentile(vals, 98)) if vals.size > 20 else None,
+        }
     out.write(json.dumps(rec) + "\n"); out.flush()
 print("done", flush=True)

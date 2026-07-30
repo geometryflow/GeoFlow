@@ -144,3 +144,13 @@ Object term status: moving path production-ready (GMOS+strain, 23/25);
 static path production-ready under matched-content comparison
 (maskless tail, 20-21/25); localization no longer required anywhere.
 Script: scripts/reward_v3/static_route_tail.py.
+
+## Leakage-band sweep (2026-07-30): static tail fixed at radius ~81 px
+
+Exclusion-radius sweep around GMOS regions (15/41/81/121 px), static-route
+Procrustes tail on v1: rigid-clean leak falls 7.4x -> 2.0x -> 0.5x -> 1.0x
+of the bend@4px margin at p95 (26.5x -> 0.2x at p98). At r=81-121 the leak
+is at noise level with the full maskless ladder intact (4/5 per severity at
+p95; 3-5/5 at p98). Adopted: dilate GMOS exclusion by >= 81 px for the
+static-tail term; cross-content comparability restored.
+Script: static_route_tail.py (sweep mode, tailsweep_shard*.jsonl).

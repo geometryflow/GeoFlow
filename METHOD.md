@@ -69,11 +69,15 @@ are benchmark-proven but NOT integrated.
 
 ## Open items before v3 integration
 
-1. F6 latency: synchronized end-to-end budget for the full v3 stack
+1. F6 latency: DEFERRED by decision (Jan, 2026-07-30) — integrate first,
+   optimize later. Synchronized end-to-end budget for the full v3 stack
    (MonST3R ~6 s/clip is the elephant; budget is ~1 s added per video).
-2. Static-tail leakage band: widen/adapt the exclusion around GMOS
-   regions or reject boundary windows, to make the static tail
-   comparable across clips with different moving content.
+2. Static-tail leakage band: RESOLVED (2026-07-30) — dilating the GMOS
+   exclusion to ~81 px eliminates the leak (rigid-clean drops from
+   7-27x the deformation margin to ~0.2-0.5x = noise) while the full
+   maskless ladder is preserved (4/5 per severity at p95). The static
+   tail is therefore comparable across clips with different moving
+   content at radius >= 81 px.
 3. Severity monotonicity: sign detection is strong; rank correlation
    with severity is noisy (matters only if the reward must prefer
    "less deformed" over "deformed vs not").
