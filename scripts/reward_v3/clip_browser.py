@@ -37,14 +37,41 @@ MIXED_FAMILIES = ("clean", "rigid_translate", "moving_bend")
 STATIC_SEVERITIES = (1, 4, 16)
 
 
+PREVIEW = REPO / "artifacts/reward_v3/scene_v2_preview/sequences"
+
+
+def sequence_dir_of(row: dict) -> Path:
+    if "_seq_dir" in row:
+        return Path(row["_seq_dir"])
+    return DATASET / Path(row["geometry_gt"]).parent
+
+
+def preview_rows() -> list[dict]:
+    rows = []
+    for directory in sorted(PREVIEW.glob("*")) if PREVIEW.exists() else []:
+        metadata_path = directory / "metadata.json"
+        if not metadata_path.exists():
+            continue
+        metadata = json.loads(metadata_path.read_text())
+        rows.append(
+            {
+                "sequence_id": f"v2__{directory.name}",
+                "scene_id": "preview",
+                "family": metadata["family"],
+                "achieved_projected_p90_px": metadata["achieved_projected_p90_px"],
+                "_seq_dir": str(directory),
+            }
+        )
+    return rows
+
+
 def frame_paths(row: dict) -> list[str]:
-    sequence_dir = DATASET / Path(row["geometry_gt"]).parent
-    paths = glob.glob(str(sequence_dir / "rgb/*.png"))
+    paths = glob.glob(str(sequence_dir_of(row) / "rgb/*.png"))
     return sorted(paths, key=lambda p: int(Path(p).stem))
 
 
 def target_masks(row: dict, count: int) -> list[np.ndarray] | None:
-    sequence_dir = DATASET / Path(row["geometry_gt"]).parent
+    sequence_dir = sequence_dir_of(row)
     with (sequence_dir / "metadata.json").open() as handle:
         instance_id = int(json.load(handle)["target_instance_id"])
     masks = []
@@ -144,6 +171,7 @@ def clip_cell(row: dict, scores: dict) -> str:
 
 def build_page(mixed: list[dict], probe: list[dict], scores: dict) -> None:
     scenes = sorted({row["scene_id"] for row in mixed})
+    preview = preview_rows()
 
     def select(rows, scene, family, severity=None):
         return [
@@ -158,6 +186,13 @@ def build_page(mixed: list[dict], probe: list[dict], scores: dict) -> None:
         ]
 
     sections = []
+    if preview:
+        cells = "".join(clip_cell(row, scores) for row in preview)
+        sections.append(
+            "<h2>SCENE V2 PREVIEW — closed textured room, 128 spp + denoiser "
+            "(same seed/trajectory as scene-001000)</h2>"
+            f"<div class='grid'>{cells}</div>"
+        )
     for scene in scenes:
         cells = []
         for family in ("clean", "rigid_translate"):
@@ -252,7 +287,7 @@ def main() -> None:
 
     mixed = manifest_rows("mixed")
     probe = manifest_rows("static_probe")
-    build_videos(mixed + probe, args.force)
+    build_videos(mixed + probe + preview_rows(), args.force)
     build_page(mixed, probe, load_scores())
     print(f"done: {OUTPUT / 'index.html'}")
 
