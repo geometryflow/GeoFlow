@@ -12,12 +12,15 @@ class MEt3RScorer:
     (lower multi-view inconsistency = higher reward).
     """
 
-    def __init__(self, device: str = "cuda"):
+    def __init__(self, device: str = "cuda", backbone: str = "mast3r"):
+        if backbone not in {"mast3r", "dust3r", "raft"}:
+            raise ValueError(f"unsupported MEt3R backbone: {backbone}")
         self.device = device
+        self.backbone = backbone
         self.met3r = MEt3R(
             img_size=None,  # use the input resolution on the fly
             use_norm=True,
-            backbone="mast3r",
+            backbone=backbone,
             feature_backbone="dino16",
             feature_backbone_weights="mhamilton723/FeatUp",
             upsampler="featup",
