@@ -328,6 +328,7 @@ class CalibratedBackgroundScorer(CachedGeometryMixin):
         source_dynamic: torch.Tensor,
         target_dynamic: torch.Tensor,
         routed: bool,
+        score_masks: tuple[torch.Tensor, torch.Tensor] | None = None,
     ) -> tuple[dict[str, dict], dict]:
         from utils import (
             compute_normalized_depth_error_unidirectional,
@@ -400,11 +401,18 @@ class CalibratedBackgroundScorer(CachedGeometryMixin):
             )
             base_valid = depth_no_occlusion | wrong_occlusion
             if routed:
+                # score_masks lets callers score a DIFFERENT region than the
+                # calibration excludes (e.g. inverted instance masks =
+                # object-region scoring with background-fitted calibration)
+                exclude_src, exclude_tgt = (
+                    score_masks if score_masks is not None
+                    else (source_dynamic, target_dynamic)
+                )
                 valid, routing = static_route_validity(
                     base_valid,
                     flow,
-                    source_dynamic,
-                    target_dynamic,
+                    exclude_src,
+                    exclude_tgt,
                 )
             else:
                 valid = base_valid
@@ -428,6 +436,7 @@ class CalibratedBackgroundScorer(CachedGeometryMixin):
         paths: list[str],
         dynamic_masks: list[torch.Tensor],
         routed: bool,
+        score_masks: list[torch.Tensor] | None = None,
     ) -> dict:
         from utils import load_image_ufm
 
@@ -445,6 +454,8 @@ class CalibratedBackgroundScorer(CachedGeometryMixin):
                 dynamic_masks[source],
                 dynamic_masks[target],
                 routed,
+                None if score_masks is None
+                else (score_masks[source], score_masks[target]),
             )
             for variant in VARIANTS:
                 per_variant[variant].append(pair_results[variant])
