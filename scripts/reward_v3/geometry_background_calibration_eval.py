@@ -57,7 +57,9 @@ from motion_mask_benchmark import target_mask  # noqa: E402
 from static_scene import pixel_grid, sample_map  # noqa: E402
 
 
-OUTPUT = REPO / "artifacts/reward_v3/geometry_background_calibration"
+OUTPUT = Path(os.environ.get(
+    "BP_CAL_ROOT", REPO / "artifacts/reward_v3/geometry_background_calibration"
+))
 CAL_BACKBONES = ("monst3r_global_100", "monst3r_global_300")
 VARIANTS = ("raw", "depth_scale", "static_pnp", "static_pnp_depth_scale")
 SCALE_CLAMP = (0.5, 2.0)
