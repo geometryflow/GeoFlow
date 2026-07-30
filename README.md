@@ -297,3 +297,10 @@ python scripts/eval/evaluate_videos.py generations/geoflow \
     year={2026}
 }
 ```
+
+## Documentation
+
+- `METHOD.md` — current state of the reward method (start here).
+- `docs/reward_v3/` — the full v3 campaign: plans, Codex reviews,
+  experiment protocols, and results (negatives included).
+- `docs/HANDOFF.md` — v2-era project handoff and validation loop.
