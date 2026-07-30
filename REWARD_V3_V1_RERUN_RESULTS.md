@@ -83,3 +83,21 @@ mask — the decisive test that was AT/BELOW CHANCE on v0:
 
 Scripts: scripts/reward_v3/object_region_{eval,strain}.py; rows under
 artifacts/reward_v3/object_region_v1/.
+
+## Procrustes object-region rung (2026-07-30)
+
+Local 3D Procrustes p90 (DA3 lift + RAFT, k=40) inside the eroded oracle
+mask, v1:
+- STATIC in-place ladder (bend - clean): positive 4/5, 5/5, 4/5, 4/5,
+  5/5 at 1/2/4/8/16 px (22/25), positive median margins at EVERY
+  severity including 1 px. The rung strain missed is carried.
+- MIXED moving case: at chance (2-3/5) — noisy on moving objects; that
+  case is strain's (23/25).
+- Motion tax ~11x the static margin: paired/motion-matched use only.
+
+OBJECT-TERM CONCLUSION: two complementary channels, both proven at 1 px
+under production estimators on upright data with oracle masks:
+strain -> moving deformation; Procrustes -> static in-place deformation.
+Remaining gates before any integration: severity monotonicity (sign
+detection is strong, rho is noisy), mask source (GMOS-S vs oracle), F6
+latency, and the real-video F7 set.
