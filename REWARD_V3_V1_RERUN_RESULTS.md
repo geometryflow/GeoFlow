@@ -101,3 +101,22 @@ strain -> moving deformation; Procrustes -> static in-place deformation.
 Remaining gates before any integration: severity monotonicity (sign
 detection is strong, rho is noisy), mask source (GMOS-S vs oracle), F6
 latency, and the real-video F7 set.
+
+## Non-GT masks: GMOS-S on v1 (2026-07-30)
+
+GMOS-S (Pi3+SAM2, prob>=0.5, stride 2) run on the 60 dev sequences;
+object-term probes rerun with GMOS masks at frame 39.
+
+- MOVING case: GMOS-S finds the object in 30/30 moving sequences, and
+  the strain relative test is IDENTICAL to oracle: 5/5, 4/5, 5/5, 4/5,
+  5/5 (23/25) down to 1 px. The moving-deformation path is production-
+  viable end to end (GMOS-S region -> RAFT strain, motion-matched use).
+- STATIC in-place case: GMOS-S fires on 0/30 static sequences (bend and
+  clean alike) — a motion segmenter does not see in-place deformation.
+  The Procrustes rung is MASK-BLOCKED, not score-blocked: its 22/25
+  oracle result stands, but production needs a non-motion region source
+  (appearance proposals / SAM2 regions, or tail statistics over the
+  routed static region). That is the single remaining open problem of
+  the object term.
+Scripts: MASK_SOURCE=gmos in object_region_{strain,procrustes}.py;
+masks under artifacts/reward_v3/motion_masks_v1/.

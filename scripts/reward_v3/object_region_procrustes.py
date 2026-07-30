@@ -22,7 +22,7 @@ worker = FastRewardWorker(device=DEV,
 rows = [m for m in sorted(load_manifest(DS, split="development"), key=lambda m: m["sequence_id"])
         if m["family"] in ("clean", "rigid_translate", "moving_bend", "bend")]
 pys, pxs = procrustes_centers(H, W)
-out = open(f"artifacts/reward_v3/object_region_v1/proc_shard{shard}.jsonl", "w")
+out = open(f"artifacts/reward_v3/object_region_v1/proc_{os.environ.get('MASK_SOURCE', 'oracle')}_shard{shard}.jsonl", "w")
 for m in rows[shard::nshard]:
     sd = os.path.join(DS, os.path.dirname(m["geometry_gt"]))
     tid = json.load(open(os.path.join(sd, "metadata.json")))["target_instance_id"]
@@ -46,8 +46,19 @@ for m in rows[shard::nshard]:
     ptsA, dA = G.lift_3d(grid, dep[a], K[a], c2w[a]); eA = G.lift_3d.edge_ok
     ptsB, dB = G.lift_3d(pos, dep[b], K[b], c2w[b]); eB = G.lift_3d.edge_ok
     proc = batched_procrustes(ptsA, ptsB, (dA>0)&(dB>0)&eA&eB).cpu().numpy()
+    msrc = os.environ.get("MASK_SOURCE", "oracle")
+    if msrc == "gmos":
+        import glob as _g
+        pp = os.path.join("artifacts/reward_v3/motion_masks_v1/gmos_s_default/prob",
+                          m["sequence_id"], "00039.png")
+        prob = cv2.imread(pp, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255.0
+        if prob.shape != (480, 832):
+            prob = cv2.resize(prob, (832, 480), interpolation=cv2.INTER_LINEAR)
+        gmask39 = prob >= 0.5
     with h5py.File(os.path.join(sd, "hdf5/39.hdf5")) as f:
-        mask = cv2.erode((np.array(f["instance_segmaps"])==tid).astype(np.uint8), np.ones((5,5),np.uint8)).astype(bool)
+        oracle = np.array(f["instance_segmaps"]) == tid
+        base = gmask39 if msrc == "gmos" else oracle
+        mask = cv2.erode(base.astype(np.uint8), np.ones((5,5),np.uint8)).astype(bool)
     inm = mask[np.clip(pys.numpy(),0,H-1)[:,None], np.clip(pxs.numpy(),0,W-1)[None,:]]
     vals = proc[inm & np.isfinite(proc)]
     out.write(json.dumps({"sequence_id": m["sequence_id"], "scene_id": m["scene_id"],
